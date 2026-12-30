@@ -6,7 +6,15 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Drew Fleming" }]
-dependencies = []
+dependencies = [
+    "pydantic>=2.9",
+    "pyyaml>=6.0.2",
+    "jinja2>=3.1.4",
+    "jsonschema>=4.23",
+]
+
+[project.scripts]
+sw = "standard_work.cli:main"
 
 [build-system]
 requires = ["hatchling"]

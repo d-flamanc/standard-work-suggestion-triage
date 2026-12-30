@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../../standard-work/schema/standard-work.schema.json
+doc_id: SW-TRN-010
+title: Turn and bore ring blank
+area: Machining
+cell: Turning 3
+operation: 10
+part_numbers: [EX-1001, EX-1002, EX-1003]
+revision: B
+status: released
+effective: 2026-09-21
+owner_role: process_engineer
+takt_s: 120
+standard_wip: 3
+ppe: [safety glasses, hearing protection]
+hazards: [rotating chuck and spindle, hot chips, coolant mist]
+tools:
+  - {id: FX-310, name: soft jaw set}
+  - {id: TL-018, name: chip brush}
+  - {id: GA-0612, name: bore gauge, gauge: true}
+references: {pfmea: PF-102, control_plan: CP-102, drawing: EX-1003}
+steps:
+  - n: 1
+    id: S01
+    what: Confirm program and first-piece tag
+    key_points:
+      - {text: "Program number on the screen matches the traveler", type: quality, kc: true}
+      - {text: "First-piece approval tag is dated this shift", type: technique}
+    why: Running an unapproved program scraps the whole lot
+    time_s: {manual: 8, auto: 0, walk: 2}
+  - n: 2
+    id: S02
+    what: Load the blank in the soft jaws
+    key_points:
+      - {text: "Seat the blank against the jaw stop by hand", type: technique}
+      - {text: "Never load or unload while the spindle is turning", type: safety}
+      - {text: "Keep elbows below shoulder height when reaching into the machine", type: ergonomic}
+    why: A blank that is not seated cuts oversize and can come loose
+    time_s: {manual: 10, auto: 0, walk: 2}
+  - n: 3
+    id: S03
+    what: Close the door and start the cycle
+    key_points:
+      - {text: "Door closed and latched before pressing cycle start", type: safety}
+      - {text: "Watch the first cut through the window", type: technique}
+    why: The door interlock protects from flying chips and the first cut shows a bad offset
+    time_s: {manual: 4, auto: 68, walk: 0}
+  - n: 4
+    id: S04
+    what: Unload and clear chips
+    key_points:
+      - {text: "Wait for the spindle to stop completely", type: safety}
+      - {text: "Use the chip brush, not compressed air", type: technique}
+    why: Chips left in the soft jaws mark the next blank
+    time_s: {manual: 12, auto: 0, walk: 3}
+  - n: 5
+    id: S05
+    what: Measure the bore
+    key_points:
+      - {text: "Bore within the drawing tolerance on the bore gauge", type: quality, kc: true}
+      - {text: "Zero the gauge on the setting master at the start of the shift", type: technique}
+    why: An undersize or oversize bore cannot be recovered later
+    time_s: {manual: 15, auto: 0, walk: 3}
+    check:
+      characteristic: bore diameter
+      gauge: GA-0612
+      frequency: every 10th ring
+      reaction: Stop, check offsets, quarantine the last 10 rings, call lead
+  - n: 6
+    id: S06
+    what: Place in the tote and tag
+    key_points:
+      - {text: "Rings upright in the tote dividers", type: technique}
+      - {text: "Tag shows lot, date and operator initials", type: quality}
+    why: Loose rings chip and untagged rings lose traceability
+    time_s: {manual: 8, auto: 0, walk: 6}
+history:
+  - {rev: A, date: 2026-02-16, change: Initial release}
+  - {rev: B, date: 2026-09-21, change: Replaced compressed-air blow-off with the chip brush, suggestion: SW-2026-0074}

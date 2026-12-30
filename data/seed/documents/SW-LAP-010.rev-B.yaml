@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../../standard-work/schema/standard-work.schema.json
+# Superseded by revision C. Kept so the revision history is real and the library resolves one released revision.
+doc_id: SW-LAP-010
+title: Lap and inspect seal face
+area: Finishing
+cell: Lapping 2
+operation: 40
+part_numbers: [EX-1001, EX-1002]
+revision: B
+status: obsolete
+effective: 2026-07-14
+owner_role: process_engineer
+takt_s: 95
+standard_wip: 4
+ppe: [safety glasses, cut-resistant gloves]
+hazards: [pinch point at lap plate]
+tools:
+  - {id: FX-221, name: ring carrier}
+  - {id: TL-031, name: slurry dispenser}
+  - {id: GA-0457, name: optical flat, gauge: true}
+references: {pfmea: PF-118, control_plan: CP-118, drawing: EX-1001}
+steps:
+  - n: 1
+    id: S01
+    what: Check plate and slurry
+    key_points:
+      - {text: Plate face free of scratches and dried slurry, type: quality}
+      - {text: Slurry level above the minimum mark on the reservoir, type: technique}
+    why: A damaged plate or dry slurry cuts new scratches into the seal face
+    time_s: {manual: 10, auto: 0, walk: 2}
+  - n: 2
+    id: S02
+    what: Load rings into the carrier
+    key_points:
+      - {text: "Four rings, lapped face down, none touching", type: technique}
+      - {text: Keep fingers clear of the plate edge while seating the carrier, type: safety}
+    why: Rings that touch chip each other, and fingers at the plate edge are a pinch point
+    time_s: {manual: 14, auto: 0, walk: 0}
+  - n: 3
+    id: S03
+    what: Start the lap cycle
+    key_points:
+      - {text: Select the recipe printed on the traveler, type: technique}
+      - {text: Recipe number matches the traveler, type: quality, kc: true}
+    why: The wrong recipe removes the wrong amount of material
+    time_s: {manual: 6, auto: 240, walk: 0}
+  - n: 4
+    id: S04
+    what: Unload and rinse the rings
+    key_points:
+      - {text: Rinse with deionized water until no slurry remains, type: technique}
+    why: Dried slurry hides scratches and contaminates the flatness check
+    time_s: {manual: 12, auto: 0, walk: 3}
+  - n: 5
+    id: S05
+    what: Inspect the face visually
+    key_points:
+      - {text: "No scratches, chips or pits visible under the inspection lamp", type: quality, kc: true}
+      - {text: Hold the ring at 45 degrees under the lamp, type: technique}
+    why: Visible defects are leak paths
+    time_s: {manual: 12, auto: 0, walk: 0}
+    check:
+      characteristic: face appearance
+      frequency: every ring
+      reaction: Reject to the red bin and call lead
+  - n: 6
+    id: S06
+    what: Check flatness
+    key_points:
+      - {text: No more than 2 light bands, type: quality, kc: true}
+      - {text: Wipe face with lint-free cloth first, type: technique}
+    why: Out-of-flat faces leak in the field
+    time_s: {manual: 18, auto: 0, walk: 3}
+    check:
+      characteristic: face flatness
+      gauge: GA-0457
+      frequency: every 5th ring
+      reaction: Stop, quarantine back to last good check, call lead
+    image: img/sw-lap-010-06.svg
+  - n: 7
+    id: S07
+    what: Mark and move the rings
+    key_points:
+      - {text: "Place passed rings in the passed tray, 4 per tray", type: technique}
+      - {text: "Rejected rings go to the red bin, never back into the tray", type: quality}
+      - {text: Slide the tray; do not carry it above waist height, type: ergonomic}
+    why: A mixed tray puts suspect rings into assembly
+    time_s: {manual: 8, auto: 0, walk: 4}
+history:
+  - {rev: A, date: 2026-03-09, change: Initial release}
+  - {rev: B, date: 2026-07-14, change: Added rinse step before inspection, suggestion: SW-2026-0031}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160" role="img" aria-labelledby="t d">
+  <title id="t">Optical flat fringe pattern</title>
+  <desc id="d">A seal face under an optical flat showing two light bands, the limit for flatness.</desc>
+  <rect width="240" height="160" fill="#f6f6f6" stroke="#777"/>
+  <circle cx="120" cy="80" r="62" fill="#e8eef7" stroke="#333" stroke-width="2"/>
+  <path d="M62 62 Q120 40 178 62" fill="none" stroke="#1565c0" stroke-width="5"/>
+  <path d="M60 98 Q120 76 180 98" fill="none" stroke="#1565c0" stroke-width="5"/>
+  <text x="120" y="150" font-family="Arial" font-size="11" text-anchor="middle">Pass: no more than 2 light bands</text>
+</svg>

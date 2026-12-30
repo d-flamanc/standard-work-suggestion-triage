@@ -1,0 +1,44 @@
+# {{ s.doc_id }} · {{ s.labels.revision }} {{ s.revision }} · {{ s.title }}
+
+| | |
+|---|---|
+| **{{ s.labels.status }}** | {{ s.status_label }}{% if s.effective %}, {{ s.labels.effective | lower }} {{ s.effective }}{% endif %} |
+| **{{ s.labels.area }} / {{ s.labels.cell }}** | {{ s.area | md_cell }} / {{ s.cell | md_cell }} |
+| **{{ s.labels.operation }}** | {{ s.operation }} |
+| **{{ s.labels.parts }}** | {{ s.part_numbers | join(", ") }} |
+| **{{ s.labels.takt }}** | {{ "%g" | format(s.takt_s) }} s |
+| **{{ s.labels.cycle }}** | {{ "%g" | format(s.cycle_time_s) }} s ({{ s.labels.exceeds if s.takt_exceeded else s.labels.fits }}) |
+| **{{ s.labels.machine }}** | {{ "%g" | format(s.machine_time_s) }} s |
+| **{{ s.labels.wip }}** | {{ s.standard_wip }} |
+
+**{{ s.labels.ppe }}:** {{ s.ppe | join("; ") if s.ppe else s.labels.none }}
+
+**{{ s.labels.hazards }}:** {{ s.hazards | join("; ") if s.hazards else s.labels.none }}
+
+{% if s.tools %}
+**{{ s.labels.tools }}:** {% for t in s.tools %}{{ t.id }} {{ t.name | md_cell }}{% if t.gauge %} ({{ s.labels.gauge | lower }}){% endif %}{% if not loop.last %}; {% endif %}{% endfor %}
+
+
+{% endif %}
+## {{ s.labels.steps }}
+
+| # | {{ s.labels.important_step }} | {{ s.labels.key_points }} | {{ s.labels.reason }} | {{ s.labels.time }}: {{ s.labels.manual }} / {{ s.labels.auto }} / {{ s.labels.walk }} | {{ s.labels.check }} |
+|---|---|---|---|---|---|
+{% for step in s.steps %}
+| {{ step.n }} | {{ step.what | md_cell }}{% if step.image %}<br>![{{ s.labels.step }} {{ step.n }}]({{ step.image }}){% endif %} | {% for kp in step.key_points %}**[{{ kp.type_label }}{% if kp.kc %} · KC{% endif %}]** {{ kp.text | md_cell }}{% if not loop.last %}<br>{% endif %}{% endfor %} | {{ step.why | md_cell }} | {{ "%g" | format(step.time.manual) }} / {{ "%g" | format(step.time.auto) }} / {{ "%g" | format(step.time.walk) }} | {% if step.check %}**{{ s.labels.characteristic }}:** {{ step.check.characteristic | md_cell }}<br>**{{ s.labels.gauge }}:** {{ step.check.gauge or "-" }}<br>**{{ s.labels.frequency }}:** {{ step.check.frequency | md_cell }}<br>**{{ s.labels.reaction }}:** {{ step.check.reaction | md_cell }}{% else %}-{% endif %} |
+{% endfor %}
+
+{% if s.references %}
+**{{ s.labels.references }}:** {% for label, value in s.references %}{{ label }} {{ value | md_cell }}{% if not loop.last %}; {% endif %}{% endfor %}
+
+
+{% endif %}
+{% if s.history %}
+## {{ s.labels.history }}
+
+| {{ s.labels.rev }} | {{ s.labels.date }} | {{ s.labels.change }} | {{ s.labels.suggestion }} |
+|---|---|---|---|
+{% for h in s.history %}
+| {{ h.rev }} | {{ h.date.isoformat() }} | {{ h.change | md_cell }} | {{ h.suggestion or "-" }} |
+{% endfor %}
+{% endif %}

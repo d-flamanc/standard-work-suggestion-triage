@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=../../../standard-work/schema/standard-work.schema.json
+doc_id: SW-ASM-010
+title: Assemble cartridge seal
+area: Assembly
+cell: Assembly Line A
+operation: 60
+part_numbers: [EX-2001, EX-2002]
+revision: D
+status: released
+effective: 2026-11-16
+owner_role: process_engineer
+takt_s: 180
+standard_wip: 3
+ppe: [safety glasses, cut-resistant gloves]
+hazards: [pinch point at arbor press, stored spring force during compression, sharp edge on gland]
+tools:
+  - {id: FX-540, name: assembly fixture}
+  - {id: TL-052, name: arbor press}
+  - {id: TL-053, name: lubricant brush}
+  - {id: GA-0815, name: torque driver, gauge: true}
+references: {pfmea: PF-131, control_plan: CP-131, drawing: EX-2001}
+steps:
+  - n: 1
+    id: S01
+    what: Verify the kit
+    key_points:
+      - {text: "All components on the kit list are present and undamaged", type: quality}
+      - {text: "Count the O-rings and set screws before starting", type: technique}
+    why: A missing part found at test costs a full teardown
+    time_s: {manual: 10, auto: 0, walk: 2}
+  - n: 2
+    id: S02
+    what: Lubricate and fit the secondary seal
+    key_points:
+      - {text: "Approved seal lubricant only and never oil", type: quality, kc: true}
+      - {text: "Roll the O-ring into the groove without twisting it", type: technique}
+    why: Oil swells the O-ring and a twisted O-ring leaks
+    time_s: {manual: 14, auto: 0, walk: 0}
+  - n: 3
+    id: S03
+    what: Seat the ring in the gland
+    key_points:
+      - {text: "Press until the ring touches the gland shoulder", type: technique}
+      - {text: "Keep hands clear of the press ram and use both two-hand controls", type: safety}
+    why: A ring that is not fully seated leaks, and the ram is a pinch point
+    time_s: {manual: 12, auto: 4, walk: 2}
+  - n: 4
+    id: S04
+    what: Install the spring and retainer
+    key_points:
+      - {text: "Spring ends seated in the retainer pockets", type: technique}
+      - {text: "Hold the retainer down while placing the clip because the spring can eject parts", type: safety}
+    why: A spring that is not seated shifts load and wears the seal face unevenly
+    time_s: {manual: 16, auto: 0, walk: 0}
+  - n: 5
+    id: S05
+    what: Tighten the set screws
+    key_points:
+      - {text: "Torque 2.4 Nm in star sequence", type: quality, kc: true}
+      - {text: "Two passes: snug first and then final torque", type: technique}
+    why: Under-torqued screws let the seal slip on the shaft and over-torqued screws crack the sleeve
+    time_s: {manual: 22, auto: 0, walk: 0}
+    check:
+      characteristic: set screw torque
+      gauge: GA-0815
+      frequency: every unit
+      reaction: Stop, re-torque, replace the screw if torque does not hold, call lead
+  - n: 6
+    id: S06
+    what: Fit setting clips and record the serial
+    key_points:
+      - {text: "Setting clips fully engaged in the retainer slots", type: quality}
+      - {text: "Write the serial number on the traveler", type: technique}
+    why: Loose clips let the seal move before it is installed and a missing serial loses traceability
+    time_s: {manual: 14, auto: 0, walk: 4}
+history:
+  - {rev: A, date: 2026-01-12, change: Initial release}
+  - {rev: B, date: 2026-04-27, change: Added kit verification step, suggestion: SW-2026-0012}
+  - {rev: C, date: 2026-08-10, change: Torque sequence changed to star pattern, suggestion: SW-2026-0049}
+  - {rev: D, date: 2026-11-16, change: Added two-hand control key point at the press, suggestion: SW-2026-0105}
+translations:
+  es:
+    title: Ensamblar sello de cartucho
+    hazards:
+      - punto de atrapamiento en la prensa de árbol
+      - fuerza almacenada del resorte durante la compresión
+      - borde filoso en el prensaestopas
+    ppe:
+      - lentes de seguridad
+      - guantes resistentes a cortes
+    steps:
+      - step: S01
+        what: Verificar el kit
+        why: Una pieza faltante que se detecta en la prueba cuesta un desarmado completo
+        key_points:
+          - Todos los componentes de la lista del kit están presentes y sin daños
+          - Cuente los O-rings y los tornillos de ajuste antes de comenzar
+      - step: S02
+        what: Lubricar y colocar el sello secundario
+        why: El aceite hincha el O-ring y un O-ring torcido tiene fugas
+        key_points:
+          - Solo lubricante de sello aprobado y nunca aceite
+          - Ruede el O-ring dentro de la ranura sin torcerlo
+      - step: S03
+        what: Asentar el anillo en el prensaestopas
+        why: Un anillo que no queda asentado tiene fugas, y el émbolo es un punto de atrapamiento
+        key_points:
+          - Presione hasta que el anillo toque el hombro del prensaestopas
+          - Mantenga las manos lejos del émbolo y use ambos controles de dos manos
+      - step: S04
+        what: Instalar el resorte y el retén
+        why: Un resorte mal asentado desplaza la carga y desgasta la cara del sello de forma desigual
+        key_points:
+          - Extremos del resorte asentados en los alojamientos del retén
+          - Sujete el retén hacia abajo al colocar el clip porque el resorte puede expulsar piezas
+      - step: S05
+        what: Apretar los tornillos de ajuste
+        why: Los tornillos con poco torque dejan que el sello se deslice en el eje y con exceso de torque agrietan la manga
+        key_points:
+          - Torque de 2.4 Nm en secuencia de estrella
+          - Dos pasadas, primero ajuste ligero y luego el torque final
+      - step: S06
+        what: Colocar los clips de ajuste y registrar el número de serie
+        why: Los clips flojos dejan que el sello se mueva antes de instalarse y sin número de serie se pierde la trazabilidad
+        key_points:
+          - Clips de ajuste completamente enganchados en las ranuras del retén
+          - Escriba el número de serie en la hoja viajera

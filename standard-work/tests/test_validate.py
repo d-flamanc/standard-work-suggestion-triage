@@ -1,0 +1,211 @@
+"""Validation: seed documents, invalid examples, integrity and lint rules, cross-file rules."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from jsonschema import Draft202012Validator
+
+from standard_work.models import Status
+from standard_work.schema import SCHEMA_PATH, json_schema, schema_text
+from standard_work.validate import validate_data, validate_file, validate_paths
+from standard_work.yamlio import document_to_plain, load_document, write_document
+from tests.builders import base_data
+from tests.paths import INVALID_DIR, SEED_DIR
+
+SEED_FILES = sorted(SEED_DIR.glob("*.yaml"))
+INVALID_FILES = sorted(INVALID_DIR.glob("*.yaml"))
+
+
+def _expected(path: Path) -> str:
+    first = path.read_text(encoding="utf-8").splitlines()[0]
+    assert first.startswith("# expect: "), f"{path.name} must start with '# expect: <message>'"
+    return first.removeprefix("# expect: ")
+
+
+def test_there_are_eight_documents_across_at_least_five_areas():
+    docs = [load_document(p) for p in SEED_FILES]
+    assert len({d.doc_id for d in docs}) == 8
+    assert len({d.area for d in docs}) >= 5
+
+
+@pytest.mark.parametrize("path", SEED_FILES, ids=lambda p: p.name)
+def test_every_seed_document_is_valid_and_clean(path):
+    report = validate_file(path, asset_root=SEED_DIR)
+    assert report.errors == []
+    assert report.warnings == []
+
+
+def test_seed_data_is_synthetic():
+    for path in SEED_FILES:
+        doc = load_document(path)
+        assert all(p.startswith("EX-") for p in doc.part_numbers), path.name
+
+
+@pytest.mark.parametrize("path", INVALID_FILES, ids=lambda p: p.name)
+def test_every_invalid_example_is_rejected_for_the_intended_reason(path):
+    report = validate_file(path)
+    assert not report.ok
+    assert any(_expected(path) in e for e in report.errors), report.errors
+
+
+def test_there_are_invalid_examples():
+    assert len(INVALID_FILES) >= 10
+
+
+INTEGRITY_CASES = [
+    (
+        "duplicate hazards",
+        lambda d: d["hazards"].append("pinch point at press"),
+        "hazards: entries must be unique",
+    ),
+    (
+        "history later than the document",
+        lambda d: d["history"].append({"rev": "D", "date": "2026-12-01", "change": "x"}),
+        "later than the document revision",
+    ),
+    (
+        "history revision repeated",
+        lambda d: d["history"].append({"rev": "A", "date": "2026-12-01", "change": "x"}),
+        "each revision may appear once",
+    ),
+    (
+        "translation of an unknown step",
+        lambda d: d["translations"]["es"]["steps"].append({"step": "S99", "what": "x"}),
+        "unknown step S99",
+    ),
+    (
+        "translation of a step twice",
+        lambda d: d["translations"]["es"]["steps"].append({"step": "S01", "what": "x"}),
+        "translated twice",
+    ),
+    (
+        "translation into English",
+        lambda d: d["translations"].update(en={"title": "x"}),
+        "the document itself is the English text",
+    ),
+    (
+        "translated hazards of the wrong length",
+        lambda d: d["translations"]["es"]["hazards"].append("x"),
+        "hazards: expected 1 entries",
+    ),
+    (
+        "duplicate tool ids",
+        lambda d: d["tools"].append({"id": "FX-221", "name": "again"}),
+        "tool ids must be unique",
+    ),
+    (
+        "check gauge that is not a tool",
+        lambda d: d["steps"][2]["check"].update(gauge="GA-9999"),
+        "GA-9999 is not a gauge tool",
+    ),
+    ("duplicate step ids", lambda d: d["steps"][1].update(id="S01"), "step ids must be unique"),
+    ("no part numbers", lambda d: d.update(part_numbers=[]), "at least 1 item"),
+    ("lowercase revision", lambda d: d.update(revision="c"), "String should match pattern"),
+    (
+        "owner role outside the approver roles",
+        lambda d: d.update(owner_role="plant_manager"),
+        "Input should be",
+    ),
+    ("negative standard WIP", lambda d: d.update(standard_wip=-1), "greater than or equal to 0"),
+]
+
+
+@pytest.mark.parametrize(
+    ("name", "mutate", "message"), INTEGRITY_CASES, ids=[c[0] for c in INTEGRITY_CASES]
+)
+def test_integrity_rules_reject(name, mutate, message):
+    data = base_data()
+    mutate(data)
+    report = validate_data(data)
+    assert not report.ok
+    assert any(message in e for e in report.errors), report.errors
+
+
+def test_the_base_document_used_by_the_rule_tests_is_valid():
+    report = validate_data(base_data())
+    assert report.ok, report.errors
+
+
+LINT_CASES = [
+    ("cycle time over takt", lambda d: d.update(takt_s=20), "exceeds takt 20 s"),
+    (
+        "kc on a technique key point",
+        lambda d: d["steps"][0]["key_points"][0].update(kc=True),
+        "kc is set on a technique key point",
+    ),
+    (
+        "step with no key points",
+        lambda d: d["steps"][3].update(key_points=[]),
+        "steps[S04]: no key points",
+    ),
+    ("gauge no check uses", lambda d: None, "gauge GA-0460 is not used by any check"),
+    ("incomplete translation", lambda d: None, "steps not translated: S02, S03, S04"),
+    ("steps not numbered from 1", lambda d: d["steps"][3].update(n=7), "not numbered 1..N"),
+    (
+        "revision missing from history",
+        lambda d: d.update(history=d["history"][:1]),
+        "no entry for revision C",
+    ),
+    ("step with zero time", lambda d: d["steps"][3].update(time_s={"manual": 0}), "time is zero"),
+]
+
+
+@pytest.mark.parametrize(("name", "mutate", "message"), LINT_CASES, ids=[c[0] for c in LINT_CASES])
+def test_lint_warns_without_failing(name, mutate, message):
+    data = base_data()
+    mutate(data)
+    report = validate_data(data)
+    assert report.ok, report.errors
+    assert any(message in w for w in report.warnings), report.warnings
+
+
+def test_a_duplicate_revision_file_is_an_error(tmp_path):
+    for sub in ("one", "two"):
+        (tmp_path / sub).mkdir()
+        shutil.copy(SEED_DIR / "SW-LAP-010.rev-C.yaml", tmp_path / sub)
+    reports = validate_paths([tmp_path])
+    assert any("is also in" in e for r in reports for e in r.errors)
+
+
+def test_two_released_revisions_of_one_document_are_an_error(tmp_path):
+    shutil.copy(SEED_DIR / "SW-LAP-010.rev-C.yaml", tmp_path)
+    older = load_document(SEED_DIR / "SW-LAP-010.rev-B.yaml")
+    older.status = Status.RELEASED
+    write_document(older, tmp_path / "SW-LAP-010.rev-B.yaml")
+    reports = validate_paths([tmp_path])
+    assert sum("more than one released revision" in e for r in reports for e in r.errors) == 2
+
+
+def test_file_name_must_match_document_and_revision(tmp_path):
+    target = tmp_path / "lap.yaml"
+    shutil.copy(SEED_DIR / "SW-LAP-010.rev-C.yaml", target)
+    assert "file name should be SW-LAP-010.rev-C.yaml" in validate_file(target).errors
+
+
+def test_missing_step_image_is_reported_when_assets_are_checked(tmp_path):
+    report = validate_file(SEED_DIR / "SW-LAP-010.rev-C.yaml", asset_root=tmp_path)
+    assert any("img/sw-lap-010-06.svg not found" in e for e in report.errors)
+
+
+def test_non_mapping_and_unparseable_files_are_reported(tmp_path):
+    (tmp_path / "list.yaml").write_text("- a\n- b\n", encoding="utf-8")
+    (tmp_path / "broken.yaml").write_text("key: [unclosed\n", encoding="utf-8")
+    assert validate_file(tmp_path / "list.yaml").errors == ["the file must hold one YAML mapping"]
+    assert validate_file(tmp_path / "broken.yaml").errors[0].startswith("cannot read YAML")
+
+
+def test_committed_json_schema_matches_the_models():
+    assert SCHEMA_PATH.read_text(encoding="utf-8") == schema_text()
+
+
+def test_published_schema_accepts_seed_data_and_rejects_unknown_fields():
+    validator = Draft202012Validator(json_schema())
+    for path in SEED_FILES:
+        instance = json.loads(json.dumps(document_to_plain(load_document(path)), default=str))
+        assert validator.is_valid(instance), path.name
+    instance["shift"] = "nights"
+    assert not validator.is_valid(instance)

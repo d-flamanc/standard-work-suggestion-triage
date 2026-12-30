@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../../standard-work/schema/standard-work.schema.json
+doc_id: SW-TST-010
+title: Pressure-decay leak test
+area: Assembly
+cell: Test Stand 1
+operation: 70
+part_numbers: [EX-2001, EX-2002]
+revision: A
+status: released
+effective: 2026-06-22
+owner_role: quality_engineer
+takt_s: 90
+standard_wip: 2
+ppe: [safety glasses, hearing protection]
+hazards: [stored air pressure, pinch point at fixture clamp]
+tools:
+  - {id: FX-610, name: test fixture}
+  - {id: GA-0901, name: pressure decay tester, gauge: true}
+  - {id: GA-0902, name: master leak standard, gauge: true}
+references: {pfmea: PF-140, control_plan: CP-140, drawing: EX-2001}
+steps:
+  - n: 1
+    id: S01
+    what: Run the master leak check
+    key_points:
+      - {text: "Tester fails the master leak standard and passes the master good part", type: quality, kc: true}
+      - {text: "Log the result on the shift sheet before testing product", type: technique}
+    why: A tester that cannot find a known leak will pass leaking seals
+    time_s: {manual: 8, auto: 0, walk: 2}
+    check:
+      characteristic: tester response to the master leak
+      gauge: GA-0902
+      frequency: start of every shift
+      reaction: Do not test product and call the lead and the quality engineer
+  - n: 2
+    id: S02
+    what: Load the cartridge into the fixture
+    key_points:
+      - {text: "Seat against the locating pins with the vent port up", type: technique}
+      - {text: "Keep fingers out of the clamp path", type: safety}
+    why: A cartridge that is not seated gives a false leak and the clamp is a pinch point
+    time_s: {manual: 8, auto: 0, walk: 2}
+  - n: 3
+    id: S03
+    what: Close the guard and start the test
+    key_points:
+      - {text: "Guard door closed and latched before pressing start", type: safety}
+      - {text: "Do not open the guard until the tester shows the result", type: safety}
+    why: The fixture holds stored air pressure that can release parts if it fails
+    time_s: {manual: 4, auto: 20, walk: 0}
+  - n: 4
+    id: S04
+    what: Read the result
+    key_points:
+      - {text: "Pressure decay no more than the limit shown on the tester screen", type: quality, kc: true}
+      - {text: "Record the decay value on the traveler", type: technique}
+    why: A seal that leaks on the stand leaks in the field
+    time_s: {manual: 6, auto: 0, walk: 0}
+    check:
+      characteristic: pressure decay
+      gauge: GA-0901
+      frequency: every unit
+      reaction: Red-tag the unit and place it in the reject bin and tell the lead after two consecutive rejects
+  - n: 5
+    id: S05
+    what: Unload and tag
+    key_points:
+      - {text: "Green tag for pass and red tag for reject and no unit without a tag", type: quality}
+      - {text: "Use two hands for units over 5 kg", type: ergonomic}
+    why: An untagged unit cannot be trusted by the next operation
+    time_s: {manual: 10, auto: 0, walk: 4}
+history:
+  - {rev: A, date: 2026-06-22, change: Initial release}

@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../../standard-work/schema/standard-work.schema.json
+doc_id: SW-PKG-010
+title: Pack and label finished seals
+area: Packaging
+cell: Pack Cell 1
+operation: 80
+part_numbers: [EX-2001, EX-2002, EX-3001]
+revision: A
+status: released
+effective: 2026-04-13
+owner_role: area_lead
+takt_s: 60
+standard_wip: 6
+ppe: [safety glasses, cut-resistant gloves]
+hazards: [box cutter blade, boxes over 12 kg, pinch point at tape dispenser]
+tools:
+  - {id: FX-810, name: pack bench jig}
+  - {id: TL-071, name: tape dispenser}
+  - {id: GA-1101, name: barcode verifier, gauge: true}
+references: {pfmea: PF-160, control_plan: CP-160, drawing: EX-2001}
+steps:
+  - n: 1
+    id: S01
+    what: Match the label to the traveler
+    key_points:
+      - {text: "Part number and quantity on the label match the traveler", type: quality, kc: true}
+      - {text: "Scan the label with the barcode verifier before use", type: technique}
+    why: A wrong label ships the wrong part to the customer
+    time_s: {manual: 8, auto: 0, walk: 1}
+    check:
+      characteristic: label content and barcode grade
+      gauge: GA-1101
+      frequency: every box
+      reaction: Stop packing and reprint the label and quarantine the last box and call lead
+  - n: 2
+    id: S02
+    what: Place seals in the cavity tray
+    key_points:
+      - {text: "One seal per cavity with the face up and no stacking", type: technique}
+      - {text: "Seal faces never touch the tray surface", type: quality}
+    why: Face contact scratches the lapped surface
+    time_s: {manual: 12, auto: 0, walk: 2}
+  - n: 3
+    id: S03
+    what: Add protective paper and close the box
+    key_points:
+      - {text: "Wrap each seal face in VCI paper", type: technique}
+      - {text: "Cut the paper with the guarded cutter only", type: safety}
+    why: VCI paper prevents corrosion in transit and the guarded cutter keeps the blade covered
+    time_s: {manual: 8, auto: 0, walk: 1}
+  - n: 4
+    id: S04
+    what: Tape and label the box
+    key_points:
+      - {text: "Keep fingers clear of the tape cutter blade", type: safety}
+      - {text: "Label flat on the end panel with no wrinkles over the barcode", type: quality}
+    why: A wrinkled barcode fails the customer scan
+    time_s: {manual: 8, auto: 0, walk: 2}
+  - n: 5
+    id: S05
+    what: Stack the box on the pallet
+    key_points:
+      - {text: "Lift boxes over 12 kg with a partner or the lift assist", type: ergonomic}
+      - {text: "Maximum five layers per pallet", type: technique}
+    why: Heavy lifts cause back injuries and tall stacks tip
+    time_s: {manual: 6, auto: 0, walk: 8}
+history:
+  - {rev: A, date: 2026-04-13, change: Initial release}

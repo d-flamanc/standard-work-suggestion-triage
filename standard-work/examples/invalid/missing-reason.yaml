@@ -1,0 +1,16 @@
+# expect: steps.0.why: Field required
+doc_id: SW-TST-999
+title: Example with a step that has no reason
+area: Test
+cell: Cell 1
+operation: 10
+part_numbers: [EX-9999]
+revision: A
+status: draft
+owner_role: process_engineer
+takt_s: 60
+standard_wip: 1
+steps:
+  - n: 1
+    what: Do the thing
+    time_s: {manual: 10}
