@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets and local configuration (use .env.example as the template)
+.env
+.env.*
+!.env.example
+
+# Local state and generated output
+state/
+outbox/
+inbox/
+rendered/
+*.db
+*.sqlite
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
