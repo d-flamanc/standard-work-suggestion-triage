@@ -5,8 +5,9 @@ two documents field by field and never looks at wording: whether a change is min
 decided later, from the path and the content on either side of it, by ``rules.py``.
 
 Path syntax: ``steps[S06].check.gauge``, ``steps[S06].key_points[1].text``, ``tools[GA-0457]``,
-``steps[S06].gauges[GA-0457]``, ``steps[S06].images[img/flat.jpg].caption``, ``ppe``,
-``hazards.high_energy``, ``hazards.low_energy``,
+``steps[S06].gauges[GA-0457]``, ``steps[S06].images[img/flat.jpg].caption``,
+``steps[S06].ppe``, ``steps[S06].reference``, ``ppe``, ``hazards.high_energy``,
+``hazards.low_energy``,
 ``references.control_plan``, ``references.bom``. A
 step is named by its id when both documents give every step an id, otherwise by its number ``n``.
 A step's pictures are named by their file, its tools and gauges by their ids.
@@ -137,6 +138,10 @@ def _whole_step(out: list[Change], key: str, step: Step, kind: str) -> None:
         _put(out, f"{base}.id", kind, step.id)
     _put(out, f"{base}.what", kind, step.what)
     _put(out, f"{base}.why", kind, step.why)
+    if step.reference is not None:
+        _put(out, f"{base}.reference", kind, step.reference)
+    if step.ppe:
+        _put(out, f"{base}.ppe", kind, step.ppe)
     for name in ("manual", "auto", "walk"):
         _put(out, f"{base}.time_s.{name}", kind, getattr(step.time_s, name))
     for i, kp in enumerate(step.key_points):
@@ -281,6 +286,8 @@ def _steps(out: list[Change], base: Document, proposed: Document) -> None:
             _compare(out, f"{path}.id", old.id, new.id)
         _compare(out, f"{path}.what", old.what, new.what)
         _compare(out, f"{path}.why", old.why, new.why)
+        _compare(out, f"{path}.reference", old.reference, new.reference)
+        _compare(out, f"{path}.ppe", old.ppe, new.ppe)
         for name in ("manual", "auto", "walk"):
             _compare(
                 out, f"{path}.time_s.{name}", getattr(old.time_s, name), getattr(new.time_s, name)
@@ -334,13 +341,13 @@ def diff(base: Document, proposed: Document) -> list[Change]:
         _compare(out, name, getattr(base, name), getattr(proposed, name))
     for name in ("part_numbers", "ppe"):
         _compare(out, name, getattr(base, name), getattr(proposed, name))
-    for name in ("high_energy", "low_energy"):
-        _compare(
-            out,
-            f"hazards.{name}",
-            getattr(base.hazards, name),
-            getattr(proposed.hazards, name),
-        )
+    _compare(
+        out,
+        "hazards.high_energy",
+        [h.model_dump(mode="json") for h in base.hazards.high_energy],
+        [h.model_dump(mode="json") for h in proposed.hazards.high_energy],
+    )
+    _compare(out, "hazards.low_energy", base.hazards.low_energy, proposed.hazards.low_energy)
     for name in ("pfmea", "control_plan", "drawing", "bom"):
         _compare(
             out,

@@ -23,7 +23,8 @@ takt_s: 95
 standard_wip: 4
 ppe: [safety glasses, cut-resistant gloves]
 hazards:
-  high_energy: [pinch point at lap plate]
+  high_energy:
+    - {hazard: pinch point at lap plate, category: mechanical}
   low_energy: [slurry splash]
 tools:
   - {id: FX-221, name: ring carrier, image: img/tools/fx-221.svg}
@@ -76,7 +77,7 @@ captions in flow mappings: a comma inside an unquoted scalar ends the value.
 | `owner_role` | role | One of `area_lead`, `process_engineer`, `quality_engineer`, `ehs`. |
 | `takt_s`, `standard_wip` | number, integer | Takt (greater than zero) and standard work in process. |
 | `ppe` | list of text | Unique entries. |
-| `hazards` | mapping | `high_energy` and `low_energy`, each a list of text with unique entries. A hazard is on one list only. See [Hazards](#hazards). |
+| `hazards` | mapping | `high_energy` (each entry a `hazard` and one energy `category`) and `low_energy` (a list of text), each with unique entries. A hazard is on one list only. See [Hazards](#hazards). |
 | `tools` | list | The document's catalog of tools, fixtures and gauges: `id` (`FX-221`), `name`, `gauge: true` for measuring equipment, and an optional photo `image`. Ids are unique. Steps refer to catalog entries by id. |
 | `references` | mapping | `pfmea`, `control_plan`, `drawing` and `bom`: the IDs of the controlled documents this one links to. The bill of materials is linked, not listed (see [Bill of materials](#bill-of-materials)). |
 | `steps` | list, at least one | See below. |
@@ -98,6 +99,8 @@ Every model forbids unknown fields, so a typo is an error and not a silently ign
 | `tools` | Zero or more catalog ids of **non-gauge** tools and fixtures the step uses. |
 | `gauges` | Zero or more catalog ids of **gauges** the step uses. A check's own gauge counts as one of them even when it is not listed. |
 | `images` | Zero or more pictures, each `src` (a path relative to the document directory) and a required `caption`. A picture may appear once per step. |
+| `ppe` | Zero or more PPE entries the step needs **on top of** the document's `ppe`. Unique entries. |
+| `reference` | Optional. The controlled document the step defers to for detail, such as an SOP or the part routing (`SOP-118`, `Part routing`). |
 
 A key point type is one of `safety`, `quality`, `technique`, `ergonomic`. `kc: true` marks a key
 characteristic, a requirement that traces to a PFMEA or control plan item.
@@ -136,10 +139,28 @@ Hazards are listed by energy: `hazards.high_energy` and `hazards.low_energy`. A 
 list only, and either list may be empty (the sheet prints "None"). The sheet shows them as two boxes,
 HIGH ENERGY and LOW ENERGY, side by side with PPE.
 
-Where the line between the two falls is the plant's EHS standard for high-energy work. The template
-does not define it and no code decides it; the author of the document records the call and EHS
-reviews it, because any change to either list is a `safety` change. The hazards in the seed
-documents are invented for this project and are not drawn from any plant's standard.
+Each high-energy hazard also names the kind of energy it can release, in a `category`:
+
+| `category` | Typically |
+|---|---|
+| `gravity` | dropped or suspended loads, falls |
+| `motion` | moving vehicles and mobile equipment |
+| `mechanical` | rotating machinery, stored spring or mechanical energy |
+| `temperature` | hot surfaces, steam, fire |
+| `pressure` | pressurized systems, explosions |
+| `electrical` | electrical contact, arc flash |
+| `chemical_radiation` | hazardous chemicals, radiation |
+| `other` | a high-energy hazard that fits none of the above |
+
+Low-energy hazards are plain text with no category. A high-energy entry with no category is an
+error.
+
+Where the line between high and low energy falls is the plant's EHS standard for high-energy work:
+a hazard that can release enough energy to cause a serious injury or fatality, judged against the
+plant's thresholds. The template does not define it and no code decides it; the author of the
+document records the call and EHS reviews it, because any change to either list, or to a category,
+is a `safety` change. The hazards and categories in the seed documents are invented for this
+project and have not been reviewed by EHS.
 
 ### Step identity and cycle time
 
@@ -162,7 +183,7 @@ Validation runs three layers and reports all of them:
 1. **Models.** Types, patterns and the cross-field rules in `Document.integrity_problems`:
    all-or-none and unique step ids, increasing step numbers, unique tool ids, `check.gauge` must name
    a tool with `gauge: true`, each step's `tools`, `gauges` and pictures unique and present in the
-   catalog under the right list, unique `ppe` and `part_numbers`, unique entries in each hazard list
+   catalog under the right list, unique `ppe` (document and step) and `part_numbers`, unique entries in each hazard list
    and no hazard on both lists, `effective` required for released and obsolete revisions, and
    history revisions unique and not later than the document.
 2. **JSON Schema.** The published schema must accept what the models accept. A failure here means
@@ -180,7 +201,7 @@ released revision with no history entry. The seed documents validate with no war
 
 ### Invalid examples
 
-`standard-work/examples/invalid/` holds fourteen documents, each broken in one way. The first line of
+`standard-work/examples/invalid/` holds fifteen documents, each broken in one way. The first line of
 each file is `# expect: <message>`, the error the validator must report. A test runs all of them, so
 a rule cannot be removed without a failing test.
 
@@ -199,6 +220,7 @@ a rule cannot be removed without a failing test.
 | `negative-time` | a negative time |
 | `duplicate-key` | the same YAML key twice (a silent overwrite in most loaders) |
 | `hazard-on-both-energy-lists` | one hazard listed as both high energy and low energy |
+| `high-energy-without-category` | a high-energy hazard with no energy category |
 | `zero-takt` | takt of zero |
 
 ## Rendering
@@ -222,7 +244,8 @@ and then the step table, with the columns
 |---|---|---|---|---|---|---|
 
 A step's **pictures sit inside its Important step cell**, as small captioned thumbnails under the
-step text; there is no picture section above the steps. The **Tools / gauges column** lists the tools
+step text; there is no picture section above the steps. A step's extra PPE and reference, when it
+has them, print as short "Extra PPE" and "See" lines under the step text. The **Tools / gauges column** lists the tools
 and the gauges the step uses, each with its photo, gauges highlighted and marked `check` when they
 are the check's gauge. Key points are marked by type, and `KC` for key characteristics. After the
 table come the cycle time against takt (with a warning when it is exceeded), the references (the

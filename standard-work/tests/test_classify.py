@@ -515,6 +515,20 @@ CASES: tuple[Case, ...] = (
         ("references.drawing",),
     ),
     Case(
+        "step reference added",
+        lambda d: step(d, "S01").update(reference="SOP-118"),
+        QUALITY,
+        (PE, QE),
+        ("steps[S01].reference",),
+    ),
+    Case(
+        "new step with a reference",
+        add_step_with(reference="SOP-118"),
+        QUALITY,
+        (AL, PE, QE),
+        ("steps[S05]", "steps[S05].reference"),
+    ),
+    Case(
         "part number added",
         lambda d: d["part_numbers"].append("EX-1002"),
         QUALITY,
@@ -547,14 +561,25 @@ CASES: tuple[Case, ...] = (
     ),
     Case(
         "high-energy hazard added",
-        lambda d: d["hazards"]["high_energy"].append("stored air pressure"),
+        lambda d: d["hazards"]["high_energy"].append(
+            {"hazard": "stored air pressure", "category": "pressure"}
+        ),
         SAFETY,
         (PE, EHS),
         ("hazards.high_energy",),
     ),
     Case(
         "high-energy hazard reworded",
-        lambda d: d["hazards"].update(high_energy=["pinch point at the ram"]),
+        lambda d: d["hazards"].update(
+            high_energy=[{"hazard": "pinch point at the ram", "category": "mechanical"}]
+        ),
+        SAFETY,
+        (PE, EHS),
+        ("hazards.high_energy",),
+    ),
+    Case(
+        "high-energy category changed",
+        lambda d: d["hazards"]["high_energy"][0].update(category="motion"),
         SAFETY,
         (PE, EHS),
         ("hazards.high_energy",),
@@ -565,6 +590,20 @@ CASES: tuple[Case, ...] = (
         SAFETY,
         (PE, EHS),
         ("hazards.high_energy", "hazards.low_energy"),
+    ),
+    Case(
+        "extra PPE added to a step",
+        lambda d: step(d, "S01").update(ppe=["face shield"]),
+        SAFETY,
+        (PE, EHS),
+        ("steps[S01].ppe",),
+    ),
+    Case(
+        "new step with extra PPE",
+        add_step_with(ppe=["face shield"]),
+        SAFETY,
+        (AL, PE, EHS),
+        ("steps[S05]", "steps[S05].ppe"),
     ),
     Case(
         "safety key point added",

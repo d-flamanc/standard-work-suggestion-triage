@@ -79,15 +79,36 @@ def test_part_numbers_are_listed_under_references_not_at_the_top():
 def test_hazards_are_split_into_high_energy_and_low_energy():
     doc = load_document(SEED_DIR / "SW-LAP-010.rev-C.yaml")
     md = render_markdown(doc)
-    assert "**High energy:** pinch point at lap plate\n\n**Low energy:** slurry splash\n" in md
+    assert (
+        "**High energy:** pinch point at lap plate (mechanical)\n\n**Low energy:** slurry splash\n"
+        in md
+    )
     assert "Hazards" not in md
     html = render_html(doc)
-    boxes = re.findall(r'<div class="(high|low)">\s*<h2>([^<]*)</h2>\s*<ul><li>([^<]*)</li>', html)
+    boxes = re.findall(
+        r'<div class="(high|low)">\s*<h2>([^<]*)</h2>\s*<ul><li>([^<]*?)'
+        r"(?: <small>\(([^)]*)\)</small>)?</li>",
+        html,
+    )
     assert boxes == [
-        ("high", "High energy", "pinch point at lap plate"),
-        ("low", "Low energy", "slurry splash"),
+        ("high", "High energy", "pinch point at lap plate", "Mechanical"),
+        ("low", "Low energy", "slurry splash", ""),
     ]
     assert "<h2>Hazards</h2>" not in html
+
+
+def test_a_step_shows_its_extra_ppe_and_the_document_it_refers_to():
+    doc = load_document(SEED_DIR / "SW-LAP-010.rev-C.yaml")
+    md = render_markdown(doc)
+    assert "Unload and rinse the rings<br>**Extra PPE:** chemical-resistant gloves" in md
+    assert "Check the slurry flow rate<br>**See:** Part routing" in md
+    html = render_html(doc)
+    assert (
+        '<span class="extra"><strong>Extra PPE:</strong> chemical-resistant gloves</span>' in html
+    )
+    assert '<span class="extra"><strong>See:</strong> SOP-118</span>' in html
+    plain = render_html(Document.model_validate(base_data()))
+    assert 'class="extra"' not in plain
 
 
 def test_an_empty_energy_list_prints_none():

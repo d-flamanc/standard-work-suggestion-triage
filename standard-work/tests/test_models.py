@@ -27,7 +27,10 @@ owner_role: process_engineer
 takt_s: 95
 standard_wip: 4
 ppe: [safety glasses, cut-resistant gloves]
-hazards: {high_energy: [pinch point at lap plate], low_energy: [slurry splash]}
+hazards:
+  high_energy:
+    - {hazard: pinch point at lap plate, category: mechanical}
+  low_energy: [slurry splash]
 tools:
   - {id: FX-221, name: ring carrier, image: img/tools/fx-221.jpg}
   - {id: GA-0457, name: optical flat, gauge: true, image: img/tools/ga-0457.jpg}

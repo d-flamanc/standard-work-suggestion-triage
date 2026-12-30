@@ -58,6 +58,18 @@ LABELS: dict[str, Any] = {
     "frequency": "Frequency",
     "reaction": "Reaction",
     "references": "References",
+    "step_ppe": "Extra PPE",
+    "step_reference": "See",
+    "energy": {
+        "gravity": "Gravity",
+        "motion": "Motion",
+        "mechanical": "Mechanical",
+        "temperature": "Temperature",
+        "pressure": "Pressure",
+        "electrical": "Electrical",
+        "chemical_radiation": "Chemical / radiation",
+        "other": "Other",
+    },
     "pfmea": "PFMEA",
     "control_plan": "Control plan",
     "drawing": "Drawing",
@@ -132,6 +144,8 @@ def build_sheet(doc: Document) -> dict[str, Any]:
                 ],
                 "time": step.time_s,
                 "check": step.check,
+                "ppe": step.ppe,
+                "reference": step.reference,
                 "images": [{"src": img.src, "caption": img.caption} for img in step.images],
                 "tools": [tool_view(t) for t in step.tools],
                 "gauges": [tool_view(g, g == check_gauge) for g in step.all_gauges],
@@ -158,7 +172,15 @@ def build_sheet(doc: Document) -> dict[str, Any]:
         "takt_exceeded": tak.exceeds,
         "standard_wip": doc.standard_wip,
         "ppe": doc.ppe,
-        "high_energy": doc.hazards.high_energy,
+        "high_energy": [
+            {
+                "hazard": h.hazard,
+                "category": h.category.value,
+                "category_label": labels["energy"][h.category.value],
+                "text": f"{h.hazard} ({labels['energy'][h.category.value].lower()})",
+            }
+            for h in doc.hazards.high_energy
+        ],
         "low_energy": doc.hazards.low_energy,
         "tools": tools,
         "references": [

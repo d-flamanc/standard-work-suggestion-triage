@@ -21,6 +21,8 @@
   .banner .ppe { border-color: #1565c0; }
   .banner h2 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; }
   .banner ul { margin: 0; padding-left: 16px; }
+  .banner small { color: #555; }
+  .extra { display: block; margin-top: 2px; font-size: 11px; color: #333; }
   .steps td.n { width: 28px; text-align: center; font-weight: 700; }
   .steps td.time { white-space: nowrap; }
   .kp { margin: 0 0 3px; }
@@ -52,6 +54,7 @@
     .banner { gap: 8px; margin: 5px 0; }
     .banner > div { padding: 3px 6px; }
     .banner ul { padding-left: 14px; }
+    .extra { font-size: 9px; margin-top: 1px; }
     .kp { margin-bottom: 2px; }
     .tag { font-size: 8.5px; padding: 0 3px; }
     .lbl { font-size: 8.5px; margin-top: 2px; }
@@ -85,7 +88,7 @@
 <div class="banner">
   <div class="high">
     <h2>{{ s.labels.high_energy }}</h2>
-    {% if s.high_energy %}<ul>{% for h in s.high_energy %}<li>{{ h }}</li>{% endfor %}</ul>{% else %}{{ s.labels.none }}{% endif %}
+    {% if s.high_energy %}<ul>{% for h in s.high_energy %}<li>{{ h.hazard }} <small>({{ h.category_label }})</small></li>{% endfor %}</ul>{% else %}{{ s.labels.none }}{% endif %}
   </div>
   <div class="low">
     <h2>{{ s.labels.low_energy }}</h2>
@@ -114,7 +117,7 @@
   {% for step in s.steps %}
     <tr>
       <td class="n">{{ step.n }}</td>
-      <td><div class="stepcell"><span class="what">{{ step.what }}</span>{% if step.images %}
+      <td><div class="stepcell"><span class="what">{{ step.what }}{% if step.ppe %}<span class="extra"><strong>{{ s.labels.step_ppe }}:</strong> {{ step.ppe | join("; ") }}</span>{% endif %}{% if step.reference %}<span class="extra"><strong>{{ s.labels.step_reference }}:</strong> {{ step.reference }}</span>{% endif %}</span>{% if step.images %}
         <div class="pics">{% for img in step.images %}<figure><img src="{{ image_base }}{{ img.src }}" alt="{{ img.caption }}"><figcaption>{{ img.caption }}</figcaption></figure>{% endfor %}</div>{% endif %}</div></td>
       <td>{% for kp in step.key_points %}<p class="kp"><span class="tag tag-{{ kp.type }}">{{ kp.type_label }}</span>{% if kp.kc %} <span class="tag tag-kc">KC</span>{% endif %} {{ kp.text }}</p>{% endfor %}</td>
       <td>{{ step.why }}</td>

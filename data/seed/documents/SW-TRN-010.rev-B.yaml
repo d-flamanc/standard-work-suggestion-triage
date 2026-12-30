@@ -12,7 +12,10 @@ owner_role: process_engineer
 takt_s: 120
 standard_wip: 3
 ppe: [safety glasses, hearing protection]
-hazards: {high_energy: [rotating chuck and spindle], low_energy: [hot chips, coolant mist]}
+hazards:
+  high_energy:
+    - {hazard: rotating chuck and spindle, category: mechanical}
+  low_energy: [hot chips, coolant mist]
 tools:
   - {id: FX-310, name: soft jaw set, image: img/tools/fx-310.svg}
   - {id: TL-018, name: chip brush, image: img/tools/tl-018.svg}

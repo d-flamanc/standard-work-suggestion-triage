@@ -44,14 +44,28 @@
       "title": "Check",
       "type": "object"
     },
+    "EnergyCategory": {
+      "description": "The kind of energy a high-energy hazard can release, as the plant's EHS grouping has it.",
+      "enum": [
+        "gravity",
+        "motion",
+        "mechanical",
+        "temperature",
+        "pressure",
+        "electrical",
+        "chemical_radiation",
+        "other"
+      ],
+      "title": "EnergyCategory",
+      "type": "string"
+    },
     "Hazards": {
       "additionalProperties": false,
-      "description": "Hazards on the job, split by energy. Which side a hazard falls on follows the plant's EHS\nstandard for high-energy work. The template records that call; it never makes it.",
+      "description": "Hazards on the job, split by energy. Which side a hazard falls on follows the plant's EHS\nstandard for high-energy work: a hazard that can release enough energy to cause a serious\ninjury or fatality. The template records that call; it never makes it.",
       "properties": {
         "high_energy": {
           "items": {
-            "minLength": 1,
-            "type": "string"
+            "$ref": "#/$defs/HighEnergyHazard"
           },
           "title": "High Energy",
           "type": "array"
@@ -66,6 +80,25 @@
         }
       },
       "title": "Hazards",
+      "type": "object"
+    },
+    "HighEnergyHazard": {
+      "additionalProperties": false,
+      "properties": {
+        "hazard": {
+          "minLength": 1,
+          "title": "Hazard",
+          "type": "string"
+        },
+        "category": {
+          "$ref": "#/$defs/EnergyCategory"
+        }
+      },
+      "required": [
+        "hazard",
+        "category"
+      ],
+      "title": "HighEnergyHazard",
       "type": "object"
     },
     "HistoryEntry": {
@@ -308,6 +341,27 @@
           },
           "title": "Gauges",
           "type": "array"
+        },
+        "ppe": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Ppe",
+          "type": "array"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference"
         }
       },
       "required": [

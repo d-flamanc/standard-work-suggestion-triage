@@ -48,6 +48,19 @@ class Status(StrEnum):
     OBSOLETE = "obsolete"
 
 
+class EnergyCategory(StrEnum):
+    """The kind of energy a high-energy hazard can release, as the plant's EHS grouping has it."""
+
+    GRAVITY = "gravity"
+    MOTION = "motion"
+    MECHANICAL = "mechanical"
+    TEMPERATURE = "temperature"
+    PRESSURE = "pressure"
+    ELECTRICAL = "electrical"
+    CHEMICAL_RADIATION = "chemical_radiation"
+    OTHER = "other"
+
+
 class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -95,6 +108,11 @@ class Image(_Model):
     caption: Text
 
 
+class HighEnergyHazard(_Model):
+    hazard: Text
+    category: EnergyCategory
+
+
 class Step(_Model):
     n: int = Field(ge=1)
     id: StepId | None = None
@@ -106,6 +124,10 @@ class Step(_Model):
     images: list[Image] = Field(default_factory=list)
     tools: list[ToolId] = Field(default_factory=list)
     gauges: list[ToolId] = Field(default_factory=list)
+    # PPE this step needs on top of the document's PPE, and the controlled document (an SOP, the
+    # routing) the step defers to for detail.
+    ppe: list[Text] = Field(default_factory=list)
+    reference: Text | None = None
 
     @property
     def key(self) -> str:
@@ -130,9 +152,10 @@ class HistoryEntry(_Model):
 
 class Hazards(_Model):
     """Hazards on the job, split by energy. Which side a hazard falls on follows the plant's EHS
-    standard for high-energy work. The template records that call; it never makes it."""
+    standard for high-energy work: a hazard that can release enough energy to cause a serious
+    injury or fatality. The template records that call; it never makes it."""
 
-    high_energy: list[Text] = Field(default_factory=list)
+    high_energy: list[HighEnergyHazard] = Field(default_factory=list)
     low_energy: list[Text] = Field(default_factory=list)
 
 
@@ -204,11 +227,12 @@ class Document(_Model):
             values = getattr(self, name)
             if len(values) != len(set(values)):
                 problems.append(f"{name}: entries must be unique")
-        for name in ("high_energy", "low_energy"):
-            values = getattr(self.hazards, name)
-            if len(values) != len(set(values)):
-                problems.append(f"hazards.{name}: entries must be unique")
-        high = {h.casefold() for h in self.hazards.high_energy}
+        high_names = [h.hazard for h in self.hazards.high_energy]
+        if len(high_names) != len(set(high_names)):
+            problems.append("hazards.high_energy: entries must be unique")
+        if len(self.hazards.low_energy) != len(set(self.hazards.low_energy)):
+            problems.append("hazards.low_energy: entries must be unique")
+        high = {h.casefold() for h in high_names}
         for hazard in self.hazards.low_energy:
             if hazard.casefold() in high:
                 problems.append(f"hazards: '{hazard}' is listed as both high energy and low energy")
@@ -234,6 +258,8 @@ class Document(_Model):
             sources = [img.src for img in step.images]
             if len(sources) != len(set(sources)):
                 problems.append(f"{where}.images: the same picture is listed twice")
+            if len(step.ppe) != len(set(step.ppe)):
+                problems.append(f"{where}.ppe: entries must be unique")
             for field, want_gauge in (("tools", False), ("gauges", True)):
                 listed = getattr(step, field)
                 if len(listed) != len(set(listed)):

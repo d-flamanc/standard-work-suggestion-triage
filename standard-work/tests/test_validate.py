@@ -59,8 +59,15 @@ def test_there_are_invalid_examples():
 INTEGRITY_CASES = [
     (
         "duplicate high-energy hazards",
-        lambda d: d["hazards"]["high_energy"].append("pinch point at press"),
+        lambda d: d["hazards"]["high_energy"].append(
+            {"hazard": "pinch point at press", "category": "gravity"}
+        ),
         "hazards.high_energy: entries must be unique",
+    ),
+    (
+        "step PPE listed twice",
+        lambda d: d["steps"][0].update(ppe=["face shield", "face shield"]),
+        "steps[S01].ppe: entries must be unique",
     ),
     (
         "the same hazard on both sides",

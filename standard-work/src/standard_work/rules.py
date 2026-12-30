@@ -134,16 +134,16 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         "references",
-        r"references\.(pfmea|control_plan|drawing|bom)",
+        r"references\.(pfmea|control_plan|drawing|bom)|steps\[\]\.reference",
         QUALITY,
-        "references (PFMEA, control plan, drawing, bill of materials)",
+        "references (PFMEA, control plan, drawing, bill of materials), and a step's reference",
     ),
     Rule("part-numbers", r"part_numbers", QUALITY, "part_numbers"),
     Rule(
         "hazards-ppe",
-        r"hazards\.(high_energy|low_energy)|ppe",
+        r"hazards\.(high_energy(\[\](\.(hazard|category))?)?|low_energy)|ppe|steps\[\]\.ppe",
         SAFETY,
-        "hazards (high energy and low energy), ppe",
+        "hazards (high energy and low energy), ppe, a step's extra ppe",
     ),
 )
 

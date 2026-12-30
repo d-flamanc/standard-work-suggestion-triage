@@ -49,25 +49,35 @@ def find_browser() -> str:
     raise SystemExit("no Edge or Chrome found; set BROWSER to the browser executable")
 
 
+TOO_MANY = 99  # what a print that never finishes counts as: certainly not one page
+
+
 def print_pdf(browser: str, html: str, pdf: Path, work: Path) -> int:
-    """Print the HTML to the PDF and return its page count once the file is complete."""
+    """Print the HTML to the PDF and return its page count once the file is complete.
+
+    At a zoom where a single row is taller than the page, Chromium can stall, so a print that does
+    not finish in time is reported as too many pages and the zoom search moves on.
+    """
     page = work / "sheet.html"
     page.write_text(html, encoding="utf-8")
     pdf.unlink(missing_ok=True)
-    subprocess.run(
-        [
-            browser,
-            "--headless=new",
-            "--disable-gpu",
-            "--no-pdf-header-footer",
-            f"--user-data-dir={work / 'profile'}",
-            f"--print-to-pdf={pdf}",
-            page.as_uri(),
-        ],
-        check=True,
-        capture_output=True,
-        timeout=120,
-    )
+    try:
+        subprocess.run(
+            [
+                browser,
+                "--headless=new",
+                "--disable-gpu",
+                "--no-pdf-header-footer",
+                f"--user-data-dir={work / 'profile'}",
+                f"--print-to-pdf={pdf}",
+                page.as_uri(),
+            ],
+            check=True,
+            capture_output=True,
+            timeout=30,
+        )
+    except subprocess.TimeoutExpired:
+        return TOO_MANY
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         data = pdf.read_bytes() if pdf.exists() else b""

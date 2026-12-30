@@ -12,7 +12,10 @@ owner_role: process_engineer
 takt_s: 95
 standard_wip: 4
 ppe: [safety glasses, cut-resistant gloves]
-hazards: {high_energy: [pinch point at lap plate], low_energy: [slurry splash]}
+hazards:
+  high_energy:
+    - {hazard: pinch point at lap plate, category: mechanical}
+  low_energy: [slurry splash]
 tools:
   - {id: FX-221, name: ring carrier, image: img/tools/fx-221.svg}
   - {id: TL-031, name: stopwatch, image: img/tools/tl-031.svg}
@@ -41,6 +44,7 @@ steps:
       - {text: Flow is inside the range on the routing, type: quality, kc: true}
       - {text: Turn the flow valve a little at a time and measure again, type: technique}
     why: Too little slurry scratches the faces and too much changes how fast material comes off
+    reference: Part routing
     time_s: {manual: 14, auto: 30, walk: 2}
     check:
       characteristic: slurry flow rate
@@ -91,6 +95,7 @@ steps:
       - {text: Rinse with deionized water until no slurry remains, type: technique}
       - {text: Wear safety glasses; slurry splashes when the carrier lifts, type: safety}
     why: Dried slurry hides scratches and contaminates the flatness check, and ring on ring chips faces
+    ppe: [chemical-resistant gloves]
     time_s: {manual: 11, auto: 0, walk: 3}
     tools: [FX-221]
     images:
@@ -103,6 +108,7 @@ steps:
       - {text: "No scratches, chips or pits visible under the inspection lamp", type: quality, kc: true}
       - {text: Hold the ring at 45 degrees under the lamp, type: technique}
     why: Visible defects are leak paths
+    reference: SOP-118
     time_s: {manual: 10, auto: 0, walk: 0}
     check:
       characteristic: face appearance
