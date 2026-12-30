@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" font-family="Arial, Helvetica, sans-serif">
+<rect width="240" height="160" fill="#f7f9fc"/>
+<rect x="60" y="60" width="120" height="40" fill="#cfd7e6" stroke="#2b2f3a" stroke-width="2"/><rect x="80" y="52" width="10" height="56" fill="#d9731a" stroke="#2b2f3a" stroke-width="2"/><rect x="115" y="52" width="10" height="56" fill="#d9731a" stroke="#2b2f3a" stroke-width="2"/><rect x="150" y="52" width="10" height="56" fill="#d9731a" stroke="#2b2f3a" stroke-width="2"/>
+<text x="6" y="154" font-size="8" fill="#7a8394">SW-ASM-010 step 6: placeholder picture</text>
+</svg>

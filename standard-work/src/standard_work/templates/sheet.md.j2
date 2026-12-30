@@ -1,0 +1,41 @@
+# {{ s.title }}
+
+| {{ s.labels.document }} | {{ s.labels.revision }} | {{ s.labels.status }} | {{ s.labels.effective }} | {{ s.labels.area }} | {{ s.labels.cell }} | {{ s.labels.operation }} | {{ s.labels.owner }} | {{ s.labels.takt }} | {{ s.labels.wip }} |
+|---|---|---|---|---|---|---|---|---|---|
+| {{ s.doc_id }} | {{ s.revision }} | {{ s.status }} | {{ s.effective or "-" }} | {{ s.area | md_cell }} | {{ s.cell | md_cell }} | {{ s.operation }} | {{ s.owner_role }} | {{ "%g" | format(s.takt_s) }} s | {{ s.standard_wip }} |
+
+**{{ s.labels.ppe }}:** {{ s.ppe | join("; ") if s.ppe else s.labels.none }}
+
+**{{ s.labels.high_energy }}:** {{ s.high_energy | map(attribute="text") | join("; ") if s.high_energy else s.labels.none }}
+
+**{{ s.labels.low_energy }}:** {{ s.low_energy | join("; ") if s.low_energy else s.labels.none }}
+
+{% if s.tools %}
+**{{ s.labels.tools }}:** {% for t in s.tools %}{{ t.id }} {{ t.name | md_cell }}{% if t.gauge %} ({{ s.labels.gauge | lower }}){% endif %}{% if not loop.last %}; {% endif %}{% endfor %}
+
+
+{% endif %}
+## {{ s.labels.steps }}
+
+| # | {{ s.labels.important_step }} | {{ s.labels.key_points }} | {{ s.labels.reason }} | {{ s.labels.time }}: {{ s.labels.manual }} / {{ s.labels.auto }} / {{ s.labels.walk }} | {{ s.labels.tools_gauges }} | {{ s.labels.check }} |
+|---|---|---|---|---|---|---|
+{% for step in s.steps %}
+| {{ step.n }} | {{ step.what | md_cell }}{% if step.ppe %}<br>**{{ s.labels.step_ppe }}:** {{ step.ppe | join("; ") | md_cell }}{% endif %}{% if step.reference %}<br>**{{ s.labels.step_reference }}:** {{ step.reference | md_cell }}{% endif %}{% for img in step.images %}<br><img src="{{ image_base }}{{ img.src }}" alt="{{ img.caption | e }}" width="120"><br>*{{ img.caption | md_cell }}*{% endfor %} | {% for kp in step.key_points %}**[{{ kp.type_label }}{% if kp.kc %} · KC{% endif %}]** {{ kp.text | md_cell }}{% if not loop.last %}<br>{% endif %}{% endfor %} | {{ step.why | md_cell }} | {{ "%g" | format(step.time.manual) }} / {{ "%g" | format(step.time.auto) }} / {{ "%g" | format(step.time.walk) }} | {% if step.tools %}**{{ s.labels.tool_list }}:**{% for t in step.tools %}<br>{% if t.image %}<img src="{{ image_base }}{{ t.image }}" alt="{{ t.id }}" width="40"> {% endif %}{{ t.id }} {{ t.name | md_cell }}{% endfor %}{% endif %}{% if step.tools and step.gauges %}<br>{% endif %}{% if step.gauges %}**{{ s.labels.gauge_list }}:**{% for g in step.gauges %}<br>{% if g.image %}<img src="{{ image_base }}{{ g.image }}" alt="{{ g.id }}" width="40"> {% endif %}{{ g.id }} {{ g.name | md_cell }}{% if g.check %} ({{ s.labels.check_marker }}){% endif %}{% endfor %}{% endif %}{% if not step.tools and not step.gauges %}-{% endif %} | {% if step.check %}**{{ s.labels.characteristic }}:** {{ step.check.characteristic | md_cell }}<br>**{{ s.labels.gauge }}:** {{ step.check.gauge or "-" }}<br>**{{ s.labels.frequency }}:** {{ step.check.frequency | md_cell }}<br>**{{ s.labels.reaction }}:** {{ step.check.reaction | md_cell }}{% else %}-{% endif %} |
+{% endfor %}
+
+**{{ s.labels.cycle }}** ({{ s.labels.cycle_basis }}): {{ "%g" | format(s.cycle_time_s) }} s {{ s.labels.against_takt }} {{ "%g" | format(s.takt_s) }} s ({{ s.labels.exceeds if s.takt_exceeded else s.labels.fits }}). {{ s.labels.machine }}: {{ "%g" | format(s.machine_time_s) }} s.
+
+{% if s.references %}
+**{{ s.labels.references }}:** {% for label, value in s.references %}{{ label }} {{ value | md_cell }}{% if not loop.last %}; {% endif %}{% endfor %}
+
+
+{% endif %}
+{% if s.history %}
+## {{ s.labels.history }}
+
+| {{ s.labels.rev }} | {{ s.labels.date }} | {{ s.labels.change }} | {{ s.labels.suggestion }} |
+|---|---|---|---|
+{% for h in s.history %}
+| {{ h.rev }} | {{ h.date.isoformat() }} | {{ h.change | md_cell }} | {{ h.suggestion or "-" }} |
+{% endfor %}
+{% endif %}

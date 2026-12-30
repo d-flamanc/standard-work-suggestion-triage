@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ s.doc_id }} {{ s.labels.revision }} {{ s.revision }}: {{ s.title }}</title>
+<style>
+  @page { size: letter landscape; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { font: 12px/1.35 "Segoe UI", Arial, sans-serif; color: #111; margin: 0; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  h2 { font-size: 14px; margin: 16px 0 6px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #777; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #f0f0f0; }
+  p.line { margin: 8px 0; }
+  .banner { display: flex; gap: 12px; margin: 8px 0; }
+  .banner > div { flex: 1; border: 2px solid #555; padding: 6px 8px; }
+  .banner .high { border-color: #c62828; background: #fdecec; }
+  .banner .low { border-color: #ef6c00; }
+  .banner .ppe { border-color: #1565c0; }
+  .banner h2 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; }
+  .banner ul { margin: 0; padding-left: 16px; }
+  .banner small { color: #555; }
+  .extra { display: block; margin-top: 2px; font-size: 11px; color: #333; }
+  .steps td.n { width: 28px; text-align: center; font-weight: 700; }
+  .steps td.time { white-space: nowrap; }
+  .kp { margin: 0 0 3px; }
+  .tag { font-size: 10px; font-weight: 700; padding: 0 4px; border-radius: 2px; border: 1px solid #555; text-transform: uppercase; }
+  .tag-safety { background: #ffd9d9; border-color: #c62828; }
+  .tag-quality { background: #d9e8ff; border-color: #1565c0; }
+  .tag-kc { background: #1565c0; color: #fff; border-color: #1565c0; }
+  .tag-technique, .tag-ergonomic { background: #f0f0f0; }
+  .over { color: #c62828; font-weight: 700; }
+  .lbl { display: block; margin-top: 4px; font-size: 10px; text-transform: uppercase; letter-spacing: .03em; color: #444; }
+  .lbl:first-child { margin-top: 0; }
+  .chip { display: flex; align-items: center; gap: 5px; border: 1px solid #555; border-radius: 10px; padding: 1px 7px 1px 2px; margin: 2px 0; font-size: 11px; background: #f4f4f4; }
+  .chip.gauge { background: #fff3c4; border-color: #a77b00; }
+  .chip small { color: #555; }
+  .chip img.thumb, .chip .nophoto { flex: none; width: 30px; height: 30px; border-radius: 8px; object-fit: contain; background: #fff; }
+  .chip .nophoto { display: inline-block; }
+  .pics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+  .pics figure { margin: 0; width: 96px; }
+  .pics img { display: block; width: 96px; height: auto; border: 1px solid #888; background: #f7f9fc; }
+  .pics figcaption { font-size: 10px; line-height: 1.2; color: #333; margin-top: 1px; }
+  .steps td.tools { min-width: 130px; }
+  tr { break-inside: avoid; }
+  @media print {
+    body { padding: 0; font-size: 10.5px; line-height: 1.25; }
+    h1 { font-size: 18px; margin-bottom: 4px; }
+    h2 { font-size: 12px; margin: 8px 0 3px; }
+    th, td { padding: 2px 4px; }
+    p.line { margin: 4px 0; }
+    .banner { gap: 8px; margin: 5px 0; }
+    .banner > div { padding: 3px 6px; }
+    .banner ul { padding-left: 14px; }
+    .extra { font-size: 9px; margin-top: 1px; }
+    .kp { margin-bottom: 2px; }
+    .tag { font-size: 8.5px; padding: 0 3px; }
+    .lbl { font-size: 8.5px; margin-top: 2px; }
+    .chip { font-size: 9.5px; padding: 0 5px 0 2px; margin: 1px 0; }
+    .chip img.thumb, .chip .nophoto { width: 20px; height: 20px; }
+    .pics { gap: 4px; margin-top: 0; flex: none; flex-wrap: nowrap; }
+    .pics figure, .pics img { width: 60px; }
+    .pics figcaption { font-size: 8px; }
+    .stepcell { display: flex; gap: 6px; align-items: flex-start; }
+    .stepcell .what { flex: 1 1 70px; min-width: 70px; }
+    .steps th { white-space: nowrap; }
+    .steps td:nth-child(2) { min-width: 200px; }
+    .steps td.tools { min-width: 110px; }
+    .banner .kit ul { columns: 2; column-gap: 14px; }
+    .foot { display: flex; gap: 10px; align-items: flex-start; }
+    .foot > div { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<h1>{{ s.title }}</h1>
+<table class="doc">
+  <thead>
+    <tr><th>{{ s.labels.document }}</th><th>{{ s.labels.revision }}</th><th>{{ s.labels.status }}</th><th>{{ s.labels.effective }}</th><th>{{ s.labels.area }}</th><th>{{ s.labels.cell }}</th><th>{{ s.labels.operation }}</th><th>{{ s.labels.owner }}</th><th>{{ s.labels.takt }}</th><th>{{ s.labels.wip }}</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>{{ s.doc_id }}</td><td>{{ s.revision }}</td><td>{{ s.status }}</td><td>{{ s.effective or "-" }}</td><td>{{ s.area }}</td><td>{{ s.cell }}</td><td>{{ s.operation }}</td><td>{{ s.owner_role }}</td><td>{{ "%g" | format(s.takt_s) }} s</td><td>{{ s.standard_wip }}</td></tr>
+  </tbody>
+</table>
+
+<div class="banner">
+  <div class="high">
+    <h2>{{ s.labels.high_energy }}</h2>
+    {% if s.high_energy %}<ul>{% for h in s.high_energy %}<li>{{ h.hazard }} <small>({{ h.category_label }})</small></li>{% endfor %}</ul>{% else %}{{ s.labels.none }}{% endif %}
+  </div>
+  <div class="low">
+    <h2>{{ s.labels.low_energy }}</h2>
+    {% if s.low_energy %}<ul>{% for h in s.low_energy %}<li>{{ h }}</li>{% endfor %}</ul>{% else %}{{ s.labels.none }}{% endif %}
+  </div>
+  <div class="ppe">
+    <h2>{{ s.labels.ppe }}</h2>
+    {% if s.ppe %}<ul>{% for p in s.ppe %}<li>{{ p }}</li>{% endfor %}</ul>{% else %}{{ s.labels.none }}{% endif %}
+  </div>
+  {% if s.tools %}
+  <div class="kit">
+    <h2>{{ s.labels.tools }}</h2>
+    <ul>{% for t in s.tools %}<li>{{ t.id }} {{ t.name }}{% if t.gauge %} ({{ s.labels.gauge | lower }}){% endif %}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+</div>
+
+<table class="steps">
+  <thead>
+    <tr>
+      <th>#</th><th>{{ s.labels.important_step }}</th><th>{{ s.labels.key_points }}</th><th>{{ s.labels.reason }}</th>
+      <th>{{ s.labels.time }}<br>{{ s.labels.manual }} / {{ s.labels.auto }} / {{ s.labels.walk }}</th><th>{{ s.labels.tools_gauges }}</th><th>{{ s.labels.check }}</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for step in s.steps %}
+    <tr>
+      <td class="n">{{ step.n }}</td>
+      <td><div class="stepcell"><span class="what">{{ step.what }}{% if step.ppe %}<span class="extra"><strong>{{ s.labels.step_ppe }}:</strong> {{ step.ppe | join("; ") }}</span>{% endif %}{% if step.reference %}<span class="extra"><strong>{{ s.labels.step_reference }}:</strong> {{ step.reference }}</span>{% endif %}</span>{% if step.images %}
+        <div class="pics">{% for img in step.images %}<figure><img src="{{ image_base }}{{ img.src }}" alt="{{ img.caption }}"><figcaption>{{ img.caption }}</figcaption></figure>{% endfor %}</div>{% endif %}</div></td>
+      <td>{% for kp in step.key_points %}<p class="kp"><span class="tag tag-{{ kp.type }}">{{ kp.type_label }}</span>{% if kp.kc %} <span class="tag tag-kc">KC</span>{% endif %} {{ kp.text }}</p>{% endfor %}</td>
+      <td>{{ step.why }}</td>
+      <td class="time">{{ "%g" | format(step.time.manual) }} / {{ "%g" | format(step.time.auto) }} / {{ "%g" | format(step.time.walk) }}</td>
+      <td class="tools">{% if step.tools %}<span class="lbl">{{ s.labels.tool_list }}</span>{% for t in step.tools %}<span class="chip">{% if t.image %}<img class="thumb" src="{{ image_base }}{{ t.image }}" alt="{{ t.id }}">{% else %}<span class="nophoto"></span>{% endif %}<span>{{ t.id }} <small>{{ t.name }}</small></span></span>{% endfor %}{% endif %}{% if step.gauges %}<span class="lbl">{{ s.labels.gauge_list }}</span>{% for g in step.gauges %}<span class="chip gauge">{% if g.image %}<img class="thumb" src="{{ image_base }}{{ g.image }}" alt="{{ g.id }}">{% else %}<span class="nophoto"></span>{% endif %}<span>{{ g.id }} <small>{{ g.name }}{% if g.check %} &middot; {{ s.labels.check_marker }}{% endif %}</small></span></span>{% endfor %}{% endif %}{% if not step.tools and not step.gauges %}-{% endif %}</td>
+      <td>{% if step.check %}<strong>{{ s.labels.characteristic }}:</strong> {{ step.check.characteristic }}<br><strong>{{ s.labels.gauge }}:</strong> {{ step.check.gauge or "-" }}<br><strong>{{ s.labels.frequency }}:</strong> {{ step.check.frequency }}<br><strong>{{ s.labels.reaction }}:</strong> {{ step.check.reaction }}{% else %}-{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<p class="line"><strong>{{ s.labels.cycle }}</strong> ({{ s.labels.cycle_basis }}): {{ "%g" | format(s.cycle_time_s) }} s {{ s.labels.against_takt }} {{ "%g" | format(s.takt_s) }} s{% if s.takt_exceeded %}. <span class="over">{{ s.labels.exceeds }}</span>{% else %} ({{ s.labels.fits }}){% endif %}. {{ s.labels.machine }}: {{ "%g" | format(s.machine_time_s) }} s.</p>
+
+{% if s.references %}
+<p><strong>{{ s.labels.references }}:</strong> {% for label, value in s.references %}{{ label }} {{ value }}{% if not loop.last %}; {% endif %}{% endfor %}</p>
+{% endif %}
+
+<div class="foot">
+{% if s.history %}
+<div>
+<h2>{{ s.labels.history }}</h2>
+<table>
+  <thead><tr><th>{{ s.labels.rev }}</th><th>{{ s.labels.date }}</th><th>{{ s.labels.change }}</th><th>{{ s.labels.suggestion }}</th></tr></thead>
+  <tbody>
+  {% for h in s.history %}
+    <tr><td>{{ h.rev }}</td><td>{{ h.date.isoformat() }}</td><td>{{ h.change }}</td><td>{{ h.suggestion or "-" }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<div>
+<h2>{{ s.labels.signoff }}</h2>
+<table>
+  <thead><tr><th>{{ s.labels.name }}</th><th>{{ s.labels.initials }}</th><th>{{ s.labels.date }}</th></tr></thead>
+  <tbody>
+    {% for _ in range(4) %}<tr><td>&nbsp;</td><td></td><td></td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,573 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/d-flamanc/standard-work-suggestion-triage/main/standard-work/schema/standard-work.schema.json",
+  "title": "Standard work document",
+  "description": "One revision of one standard work document: a TWI Job Instruction breakdown with time, a built-in-quality check per step and revision control. Cross-field rules (unique step ids, check gauges that exist in tools) are enforced by the validator, not by this schema.",
+  "$defs": {
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "characteristic": {
+          "minLength": 1,
+          "title": "Characteristic",
+          "type": "string"
+        },
+        "gauge": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{1,4}-\\d{2,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gauge"
+        },
+        "frequency": {
+          "minLength": 1,
+          "title": "Frequency",
+          "type": "string"
+        },
+        "reaction": {
+          "minLength": 1,
+          "title": "Reaction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "characteristic",
+        "frequency",
+        "reaction"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "EnergyCategory": {
+      "description": "The kind of energy a high-energy hazard can release, as the plant's EHS grouping has it.",
+      "enum": [
+        "gravity",
+        "motion",
+        "mechanical",
+        "temperature",
+        "pressure",
+        "electrical",
+        "chemical_radiation",
+        "other"
+      ],
+      "title": "EnergyCategory",
+      "type": "string"
+    },
+    "Hazards": {
+      "additionalProperties": false,
+      "description": "Hazards on the job, split by energy. Which side a hazard falls on follows the plant's EHS\nstandard for high-energy work: a hazard that can release enough energy to cause a serious\ninjury or fatality. The template records that call; it never makes it.",
+      "properties": {
+        "high_energy": {
+          "items": {
+            "$ref": "#/$defs/HighEnergyHazard"
+          },
+          "title": "High Energy",
+          "type": "array"
+        },
+        "low_energy": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Low Energy",
+          "type": "array"
+        }
+      },
+      "title": "Hazards",
+      "type": "object"
+    },
+    "HighEnergyHazard": {
+      "additionalProperties": false,
+      "properties": {
+        "hazard": {
+          "minLength": 1,
+          "title": "Hazard",
+          "type": "string"
+        },
+        "category": {
+          "$ref": "#/$defs/EnergyCategory"
+        }
+      },
+      "required": [
+        "hazard",
+        "category"
+      ],
+      "title": "HighEnergyHazard",
+      "type": "object"
+    },
+    "HistoryEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "rev": {
+          "pattern": "^[A-Z]{1,2}$",
+          "title": "Rev",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "change": {
+          "minLength": 1,
+          "title": "Change",
+          "type": "string"
+        },
+        "suggestion": {
+          "anyOf": [
+            {
+              "pattern": "^SW-\\d{4}-\\d{4}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suggestion"
+        }
+      },
+      "required": [
+        "rev",
+        "date",
+        "change"
+      ],
+      "title": "HistoryEntry",
+      "type": "object"
+    },
+    "Image": {
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_-]*)*\\.(?:jpe?g|png|svg|webp|gif)$",
+          "title": "Src",
+          "type": "string"
+        },
+        "caption": {
+          "minLength": 1,
+          "title": "Caption",
+          "type": "string"
+        }
+      },
+      "required": [
+        "src",
+        "caption"
+      ],
+      "title": "Image",
+      "type": "object"
+    },
+    "KeyPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/KeyPointType"
+        },
+        "kc": {
+          "default": false,
+          "title": "Kc",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "text",
+        "type"
+      ],
+      "title": "KeyPoint",
+      "type": "object"
+    },
+    "KeyPointType": {
+      "enum": [
+        "safety",
+        "quality",
+        "technique",
+        "ergonomic"
+      ],
+      "title": "KeyPointType",
+      "type": "string"
+    },
+    "References": {
+      "additionalProperties": false,
+      "description": "Controlled documents this one points to. The bill of materials is one of them: it is far\ntoo long to print on a standard work sheet, so the sheet links to it instead.",
+      "properties": {
+        "pfmea": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pfmea"
+        },
+        "control_plan": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Control Plan"
+        },
+        "drawing": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Drawing"
+        },
+        "bom": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bom"
+        }
+      },
+      "title": "References",
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "draft",
+        "in_review",
+        "trial",
+        "released",
+        "obsolete"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "minimum": 1,
+          "title": "N",
+          "type": "integer"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "what": {
+          "minLength": 1,
+          "title": "What",
+          "type": "string"
+        },
+        "key_points": {
+          "items": {
+            "$ref": "#/$defs/KeyPoint"
+          },
+          "title": "Key Points",
+          "type": "array"
+        },
+        "why": {
+          "minLength": 1,
+          "title": "Why",
+          "type": "string"
+        },
+        "time_s": {
+          "$ref": "#/$defs/StepTime"
+        },
+        "check": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Check"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "images": {
+          "items": {
+            "$ref": "#/$defs/Image"
+          },
+          "title": "Images",
+          "type": "array"
+        },
+        "tools": {
+          "items": {
+            "pattern": "^[A-Z]{1,4}-\\d{2,5}$",
+            "type": "string"
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "gauges": {
+          "items": {
+            "pattern": "^[A-Z]{1,4}-\\d{2,5}$",
+            "type": "string"
+          },
+          "title": "Gauges",
+          "type": "array"
+        },
+        "ppe": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Ppe",
+          "type": "array"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference"
+        }
+      },
+      "required": [
+        "n",
+        "what",
+        "why",
+        "time_s"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "StepTime": {
+      "additionalProperties": false,
+      "properties": {
+        "manual": {
+          "minimum": 0,
+          "title": "Manual",
+          "type": "number"
+        },
+        "auto": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Auto",
+          "type": "number"
+        },
+        "walk": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Walk",
+          "type": "number"
+        }
+      },
+      "required": [
+        "manual"
+      ],
+      "title": "StepTime",
+      "type": "object"
+    },
+    "Tool": {
+      "additionalProperties": false,
+      "description": "A tool, fixture or gauge in the document's catalog. Steps refer to it by id.",
+      "properties": {
+        "id": {
+          "pattern": "^[A-Z]{1,4}-\\d{2,5}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "gauge": {
+          "default": false,
+          "title": "Gauge",
+          "type": "boolean"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_-]*)*\\.(?:jpe?g|png|svg|webp|gif)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Tool",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "pattern": "^SW-[A-Z]{2,4}-\\d{3}$",
+      "title": "Doc Id",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "area": {
+      "minLength": 1,
+      "title": "Area",
+      "type": "string"
+    },
+    "cell": {
+      "minLength": 1,
+      "title": "Cell",
+      "type": "string"
+    },
+    "operation": {
+      "minimum": 0,
+      "title": "Operation",
+      "type": "integer"
+    },
+    "part_numbers": {
+      "items": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Part Numbers",
+      "type": "array"
+    },
+    "revision": {
+      "pattern": "^[A-Z]{1,2}$",
+      "title": "Revision",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/Status"
+    },
+    "effective": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Effective"
+    },
+    "owner_role": {
+      "enum": [
+        "area_lead",
+        "process_engineer",
+        "quality_engineer",
+        "ehs"
+      ],
+      "title": "Owner Role",
+      "type": "string"
+    },
+    "takt_s": {
+      "exclusiveMinimum": 0,
+      "title": "Takt S",
+      "type": "number"
+    },
+    "standard_wip": {
+      "minimum": 0,
+      "title": "Standard Wip",
+      "type": "integer"
+    },
+    "ppe": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Ppe",
+      "type": "array"
+    },
+    "hazards": {
+      "$ref": "#/$defs/Hazards"
+    },
+    "tools": {
+      "items": {
+        "$ref": "#/$defs/Tool"
+      },
+      "title": "Tools",
+      "type": "array"
+    },
+    "references": {
+      "$ref": "#/$defs/References"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+    },
+    "history": {
+      "items": {
+        "$ref": "#/$defs/HistoryEntry"
+      },
+      "title": "History",
+      "type": "array"
+    }
+  },
+  "required": [
+    "doc_id",
+    "title",
+    "area",
+    "cell",
+    "operation",
+    "part_numbers",
+    "revision",
+    "status",
+    "owner_role",
+    "takt_s",
+    "standard_wip",
+    "steps"
+  ],
+  "type": "object"
+}

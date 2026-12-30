@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" font-family="Arial, Helvetica, sans-serif">
+<rect width="240" height="160" fill="#f7f9fc"/>
+<polyline points="60,100 70,70 80,100 90,70 100,100 110,70 120,100 130,70 140,100 150,70 160,100 170,70 180,100 190,70 200,100" fill="none" stroke="#5b6b82" stroke-width="3"/><rect x="44" y="112" width="152" height="12" fill="#c9d3e3" stroke="#2b2f3a" stroke-width="2"/>
+<text x="6" y="154" font-size="8" fill="#7a8394">SW-ASM-010 step 4: placeholder picture</text>
+</svg>

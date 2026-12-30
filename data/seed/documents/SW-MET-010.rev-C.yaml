@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../../standard-work/schema/standard-work.schema.json
+doc_id: SW-MET-010
+title: Inspect first piece on the CMM
+area: Metrology
+cell: CMM 1
+operation: 50
+part_numbers: [EX-1001, EX-1002, EX-1003]
+revision: C
+status: released
+effective: 2026-08-31
+owner_role: quality_engineer
+takt_s: 300
+standard_wip: 2
+ppe: [safety glasses, nitrile gloves]
+hazards:
+  high_energy: []
+  low_energy: [heavy fixture plate over 10 kg, probe and table pinch point]
+tools:
+  - {id: FX-701, name: fixture plate, image: img/tools/fx-701.svg}
+  - {id: TL-060, name: lint-free wipes, image: img/tools/tl-060.svg}
+  - {id: GA-1005, name: coordinate measuring machine, gauge: true, image: img/tools/ga-1005.svg}
+  - {id: GA-1006, name: master sphere, gauge: true, image: img/tools/ga-1006.svg}
+references: {pfmea: PF-150, control_plan: CP-150, drawing: EX-1001, bom: BM-150}
+steps:
+  - n: 1
+    id: S01
+    what: Verify CMM calibration
+    key_points:
+      - {text: "Master sphere result within the stated tolerance", type: quality, kc: true}
+      - {text: "Allow the machine to reach room temperature before the check", type: technique}
+    why: An uncalibrated probe passes bad rings and fails good ones
+    time_s: {manual: 20, auto: 0, walk: 0}
+    check:
+      characteristic: probe calibration
+      gauge: GA-1006
+      frequency: start of every shift
+      reaction: Requalify the probe and tag the CMM out of service if it fails again and call the quality engineer
+    gauges: [GA-1005]
+    images:
+      - {src: img/sw-met-010/s01-1.svg, caption: Probe on the master sphere}
+  - n: 2
+    id: S02
+    what: Clean the ring
+    key_points:
+      - {text: "Wipe with a lint-free wipe and approved solvent", type: technique}
+      - {text: "No visible residue before measuring", type: quality}
+    why: Residue changes the measured size and flatness
+    time_s: {manual: 15, auto: 0, walk: 0}
+    tools: [TL-060]
+  - n: 3
+    id: S03
+    what: Fixture the ring
+    key_points:
+      - {text: "Use the lift assist for the fixture plate", type: ergonomic}
+      - {text: "Clamp finger-tight against the three locators", type: technique}
+    why: A plate over 10 kg strains the back, and over-clamping distorts the ring
+    time_s: {manual: 18, auto: 0, walk: 5}
+    tools: [FX-701]
+    images:
+      - {src: img/sw-met-010/s03-1.svg, caption: Ring finger-tight against the three locators}
+  - n: 4
+    id: S04
+    what: Run the first-piece program
+    key_points:
+      - {text: "Keep hands clear of the probe and table while the program runs", type: safety}
+      - {text: "Program revision on screen matches the control plan", type: quality, kc: true}
+    why: The probe and table move without warning, and an old program measures the wrong features
+    time_s: {manual: 6, auto: 420, walk: 0}
+    gauges: [GA-1005]
+  - n: 5
+    id: S05
+    what: Review the report
+    key_points:
+      - {text: "Every characteristic on the report is marked in tolerance", type: quality, kc: true}
+      - {text: "Check the report header shows today's date and the right part number", type: technique}
+    why: A report for the wrong part or date can release a bad lot
+    time_s: {manual: 25, auto: 0, walk: 0}
+    check:
+      characteristic: first-piece dimensional conformance
+      gauge: GA-1005
+      frequency: first piece of every lot
+      reaction: Hold the lot and tell the quality engineer
+    images:
+      - {src: img/sw-met-010/s05-1.svg, caption: Report header and results}
+  - n: 6
+    id: S06
+    what: Release or hold the lot
+    key_points:
+      - {text: "Sign and date the first-piece tag", type: quality}
+      - {text: "Move the lot to the green or red shelf", type: technique}
+    why: The shelf color tells the next operation whether the lot may run
+    time_s: {manual: 10, auto: 0, walk: 6}
+history:
+  - {rev: A, date: 2026-02-02, change: Initial release}
+  - {rev: B, date: 2026-05-11, change: Added probe calibration check, suggestion: SW-2026-0020}
+  - {rev: C, date: 2026-08-31, change: Added lift assist key point for the fixture plate, suggestion: SW-2026-0062}

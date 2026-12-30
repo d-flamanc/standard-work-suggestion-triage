@@ -21,6 +21,9 @@ rendered/
 *.db
 *.sqlite
 
+# Plant-controlled source material that must never be committed
+private/
+
 # Editors and OS
 .vscode/
 .idea/

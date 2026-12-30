@@ -1,0 +1,20 @@
+# expect: GA-0100 is a gauge; list it under gauges
+doc_id: SW-TST-999
+title: Example whose step lists a gauge as a tool
+area: Test
+cell: Cell 1
+operation: 10
+part_numbers: [EX-9999]
+revision: A
+status: draft
+owner_role: process_engineer
+takt_s: 60
+standard_wip: 1
+tools:
+  - {id: GA-0100, name: height gauge, gauge: true}
+steps:
+  - n: 1
+    what: Measure the height
+    why: Because
+    time_s: {manual: 10}
+    tools: [GA-0100]

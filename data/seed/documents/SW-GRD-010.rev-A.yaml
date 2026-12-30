@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../../standard-work/schema/standard-work.schema.json
+doc_id: SW-GRD-010
+title: Grind seal ring outside diameter
+area: Machining
+cell: Grinding 1
+operation: 20
+part_numbers: [EX-1001, EX-1002]
+revision: A
+status: released
+effective: 2026-05-18
+owner_role: process_engineer
+takt_s: 150
+standard_wip: 2
+ppe: [safety glasses, hearing protection, face shield]
+hazards:
+  high_energy:
+    - {hazard: wheel breakage, category: mechanical}
+    - {hazard: rotating work spindle, category: mechanical}
+  low_energy: [coolant splash]
+tools:
+  - {id: FX-330, name: ring arbor, image: img/tools/fx-330.svg}
+  - {id: TL-022, name: dressing stick, image: img/tools/tl-022.svg}
+  - {id: GA-0631, name: outside micrometer, gauge: true, image: img/tools/ga-0631.svg}
+references: {pfmea: PF-104, control_plan: CP-104, drawing: EX-1001, bom: BM-104}
+steps:
+  - n: 1
+    id: S01
+    what: Inspect the grinding wheel
+    key_points:
+      - {text: "Do not run a wheel that is cracked or chipped or past its expiry date", type: safety}
+      - {text: "Wheel tag shows the grade listed for this part number", type: quality}
+    why: A cracked wheel can fail at speed and a wrong grade burns the ring
+    time_s: {manual: 10, auto: 0, walk: 2}
+    tools: [TL-022]
+    images:
+      - {src: img/sw-grd-010/s01-1.svg, caption: Wheel tag and ring-test}
+  - n: 2
+    id: S02
+    what: Mount the ring on the arbor
+    key_points:
+      - {text: "Seat the ring against the shoulder and tighten by hand", type: technique}
+      - {text: "Hold the arbor close to the body with both hands", type: ergonomic}
+    why: A ring that is off the shoulder grinds tapered
+    time_s: {manual: 12, auto: 0, walk: 2}
+    tools: [FX-330]
+    images:
+      - {src: img/sw-grd-010/s02-1.svg, caption: Ring seated against the arbor shoulder}
+  - n: 3
+    id: S03
+    what: Close the guard and run the cycle
+    key_points:
+      - {text: "Stand out of the plane of the wheel for the first 30 seconds", type: safety}
+      - {text: "Coolant flows over the contact point before the wheel touches the ring", type: technique}
+    why: A wheel that is going to fail does so in the first seconds, and dry grinding burns the ring
+    time_s: {manual: 5, auto: 95, walk: 0}
+    images:
+      - {src: img/sw-grd-010/s03-1.svg, caption: Operator position outside the wheel plane}
+  - n: 4
+    id: S04
+    what: Measure outside diameter
+    key_points:
+      - {text: "OD within the drawing tolerance on the micrometer", type: quality, kc: true}
+      - {text: "Measure at two points 90 degrees apart", type: technique}
+    why: Oversize rings cannot be reworked and undersize rings are scrap
+    time_s: {manual: 16, auto: 0, walk: 2}
+    check:
+      characteristic: outside diameter
+      gauge: GA-0631
+      frequency: every 5th ring
+      reaction: Stop, adjust compensation, quarantine back to last good check, call lead
+    gauges: [GA-0631]
+    images:
+      - {src: img/sw-grd-010/s04-1.svg, caption: Two measuring points 90 degrees apart}
+  - n: 5
+    id: S05
+    what: Remove burrs and rinse
+    key_points:
+      - {text: "One pass with the deburr pad on the edge only", type: technique}
+      - {text: "Rinse and dry before tagging", type: technique}
+    why: Burrs and grit scratch the mating faces downstream
+    time_s: {manual: 10, auto: 0, walk: 3}
+  - n: 6
+    id: S06
+    what: Tag and move
+    key_points:
+      - {text: "Tag shows lot, date and operator initials", type: quality}
+      - {text: "Place rings in the tote dividers, upright", type: technique}
+    why: Untagged rings lose traceability
+    time_s: {manual: 8, auto: 0, walk: 5}
+history:
+  - {rev: A, date: 2026-05-18, change: Initial release}

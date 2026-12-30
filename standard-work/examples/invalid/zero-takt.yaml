@@ -1,0 +1,17 @@
+# expect: takt_s: Input should be greater than 0
+doc_id: SW-TST-999
+title: Example with a zero takt
+area: Test
+cell: Cell 1
+operation: 10
+part_numbers: [EX-9999]
+revision: A
+status: draft
+owner_role: process_engineer
+takt_s: 0
+standard_wip: 1
+steps:
+  - n: 1
+    what: Do the thing
+    why: Because
+    time_s: {manual: 10}

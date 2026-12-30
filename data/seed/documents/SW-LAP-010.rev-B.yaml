@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=../../../standard-work/schema/standard-work.schema.json
+# Superseded by revision C. Kept so the revision history is real and the library resolves one released revision.
+doc_id: SW-LAP-010
+title: Flat lap and inspect seal rings
+area: Finishing
+cell: Lapping 2
+operation: 40
+part_numbers: [EX-1001, EX-1002]
+revision: B
+status: obsolete
+effective: 2026-07-14
+owner_role: process_engineer
+takt_s: 95
+standard_wip: 4
+ppe: [safety glasses, cut-resistant gloves]
+hazards:
+  high_energy:
+    - {hazard: pinch point at lap plate, category: mechanical}
+  low_energy: []
+tools:
+  - {id: FX-221, name: ring carrier, image: img/tools/fx-221.svg}
+  - {id: TL-031, name: stopwatch, image: img/tools/tl-031.svg}
+  - {id: TL-032, name: monochromatic light, image: img/tools/tl-032.svg}
+  - {id: TL-033, name: inspection lamp, image: img/tools/tl-033.svg}
+  - {id: GA-0457, name: optical flat, gauge: true, image: img/tools/ga-0457.svg}
+  - {id: GA-0459, name: visual limit sample, gauge: true, image: img/tools/ga-0459.svg}
+  - {id: GA-0461, name: graduated cylinder, gauge: true, image: img/tools/ga-0461.svg}
+references: {pfmea: PF-118, control_plan: CP-118, drawing: EX-1001, bom: BM-118}
+steps:
+  - n: 1
+    id: S01
+    what: Enable the machine
+    key_points:
+      - {text: "Close and latch the gate, then press reset; the gate lamp turns green", type: safety}
+      - {text: Test the E-stop once at the start of the shift, type: safety}
+    why: The plate must never turn with the gate open or with an E-stop that does not work
+    time_s: {manual: 8, auto: 0, walk: 2}
+    images:
+      - {src: img/sw-lap-010/s01-1.svg, caption: Gate latched and lamp green}
+  - n: 2
+    id: S02
+    what: Check the slurry flow rate
+    key_points:
+      - {text: Catch the slurry for 30 seconds in the graduated cylinder, type: technique}
+      - {text: Flow is inside the range on the routing, type: quality, kc: true}
+      - {text: Turn the flow valve a little at a time and measure again, type: technique}
+    why: Too little slurry scratches the faces and too much changes how fast material comes off
+    reference: Part routing
+    time_s: {manual: 14, auto: 30, walk: 2}
+    check:
+      characteristic: slurry flow rate
+      gauge: GA-0461
+      frequency: start of each run
+      reaction: Adjust the valve; if the flow stays out of range, stop and call lead
+    tools: [TL-031]
+    images:
+      - {src: img/sw-lap-010/s02-1.svg, caption: Catch 30 seconds of flow}
+  - n: 3
+    id: S03
+    what: Load the rings and set the separators
+    key_points:
+      - {text: Use the separators listed on the routing for the ring size, type: technique}
+      - {text: "Four rings, lapped face down, none touching", type: technique}
+      - {text: Keep fingers clear of the plate edge while seating the carrier, type: safety}
+    why: The wrong separator or touching rings chip the faces, and the plate edge is a pinch point
+    time_s: {manual: 16, auto: 0, walk: 0}
+    tools: [FX-221]
+    images:
+      - {src: img/sw-lap-010/s03-1.svg, caption: "Four rings seated, none touching"}
+      - {src: img/sw-lap-010/s03-2.svg, caption: Fingers clear of the plate edge}
+  - n: 4
+    id: S04
+    what: Start the lap cycle
+    key_points:
+      - {text: Select the recipe printed on the traveler, type: technique}
+      - {text: Recipe number matches the traveler, type: quality, kc: true}
+    why: The wrong recipe removes the wrong amount of material
+    time_s: {manual: 5, auto: 240, walk: 0}
+    images:
+      - {src: img/sw-lap-010/s04-1.svg, caption: Recipe number on the traveler and the screen}
+  - n: 5
+    id: S05
+    what: Turn the rings that are marked
+    key_points:
+      - {text: "Turn only the rings marked on the routing, and mark each one turned", type: technique}
+      - {text: Wait for the plate to stop before reaching in, type: safety}
+    why: Rings that are not turned wear unevenly, and reaching in before the plate stops causes injuries
+    time_s: {manual: 7, auto: 0, walk: 0}
+    images:
+      - {src: img/sw-lap-010/s05-1.svg, caption: "Mark the ring, then turn it"}
+  - n: 6
+    id: S06
+    what: Unload and rinse the rings
+    key_points:
+      - {text: "Stack the rings on cardboard, never ring on ring", type: technique}
+      - {text: Rinse with deionized water until no slurry remains, type: technique}
+    why: Dried slurry hides scratches and contaminates the flatness check, and ring on ring chips faces
+    ppe: [chemical-resistant gloves]
+    time_s: {manual: 11, auto: 0, walk: 3}
+    tools: [FX-221]
+    images:
+      - {src: img/sw-lap-010/s06-1.svg, caption: Rings stacked on cardboard}
+  - n: 7
+    id: S07
+    what: Wipe and inspect the face
+    key_points:
+      - {text: Wipe the face with a lint-free cloth, type: technique}
+      - {text: "No scratches, chips or pits visible under the inspection lamp", type: quality, kc: true}
+      - {text: Hold the ring at 45 degrees under the lamp, type: technique}
+    why: Visible defects are leak paths
+    reference: SOP-118
+    time_s: {manual: 10, auto: 0, walk: 0}
+    check:
+      characteristic: face appearance
+      frequency: every ring
+      reaction: Reject to the red bin and call lead
+    tools: [TL-033]
+    gauges: [GA-0459]
+    images:
+      - {src: img/sw-lap-010/s07-1.svg, caption: Wipe the face}
+      - {src: img/sw-lap-010/s07-2.svg, caption: Acceptable face and rejected face}
+  - n: 8
+    id: S08
+    what: Check flatness
+    key_points:
+      - {text: No more than 2 light bands, type: quality, kc: true}
+      - {text: "Set the flat on a clean, dry face and press lightly", type: technique}
+    why: Out-of-flat faces leak in the field
+    time_s: {manual: 11, auto: 0, walk: 3}
+    check:
+      characteristic: face flatness
+      gauge: GA-0457
+      frequency: every 5th ring
+      reaction: Stop, quarantine back to last good check, call lead
+    tools: [TL-032]
+    images:
+      - {src: img/sw-lap-010/s08-1.svg, caption: Set the flat on the face}
+      - {src: img/sw-lap-010/s08-2.svg, caption: Count the light bands}
+history:
+  - {rev: A, date: 2026-03-09, change: Initial release}
+  - {rev: B, date: 2026-07-14, change: Added rinse step before inspection, suggestion: SW-2026-0031}

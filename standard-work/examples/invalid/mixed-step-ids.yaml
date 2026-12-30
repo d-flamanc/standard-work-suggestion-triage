@@ -1,0 +1,22 @@
+# expect: give every step an id or none of them
+doc_id: SW-TST-999
+title: Example where only some steps have ids
+area: Test
+cell: Cell 1
+operation: 10
+part_numbers: [EX-9999]
+revision: A
+status: draft
+owner_role: process_engineer
+takt_s: 60
+standard_wip: 1
+steps:
+  - n: 1
+    id: S01
+    what: First
+    why: Because
+    time_s: {manual: 10}
+  - n: 2
+    what: Second
+    why: Because
+    time_s: {manual: 10}

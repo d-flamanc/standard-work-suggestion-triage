@@ -1,0 +1,19 @@
+# expect: String should match pattern
+doc_id: SW-TST-999
+title: Example whose picture path climbs out of the images folder
+area: Test
+cell: Cell 1
+operation: 10
+part_numbers: [EX-9999]
+revision: A
+status: draft
+owner_role: process_engineer
+takt_s: 60
+standard_wip: 1
+steps:
+  - n: 1
+    what: Do the thing
+    why: Because
+    time_s: {manual: 10}
+    images:
+      - {src: ../../secrets/photo.jpg, caption: A picture that is not under the images folder}

@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../../standard-work/schema/standard-work.schema.json
+doc_id: SW-HTT-010
+title: Load and run the tempering furnace
+area: Heat Treat
+cell: Furnace 2
+operation: 30
+part_numbers: [EX-1002, EX-1003]
+revision: B
+status: released
+effective: 2026-10-05
+owner_role: process_engineer
+takt_s: 480
+standard_wip: 1
+ppe: [safety glasses, heat-resistant gloves, face shield]
+hazards:
+  high_energy:
+    - {hazard: hot surfaces up to 250 C, category: temperature}
+    - {hazard: radiant heat at the furnace door, category: temperature}
+  low_energy: [burn from hot baskets]
+tools:
+  - {id: FX-420, name: furnace basket, image: img/tools/fx-420.svg}
+  - {id: TL-044, name: basket lifter, image: img/tools/tl-044.svg}
+  - {id: GA-0702, name: survey thermocouple, gauge: true, image: img/tools/ga-0702.svg}
+references: {pfmea: PF-110, control_plan: CP-110, drawing: EX-1003, bom: BM-110}
+steps:
+  - n: 1
+    id: S01
+    what: Confirm recipe and load sheet
+    key_points:
+      - {text: "Recipe number matches the traveler", type: quality, kc: true}
+      - {text: "Load sheet shows no more than 40 rings per basket", type: technique}
+    why: The wrong recipe or an overloaded basket under-tempers the ring
+    time_s: {manual: 10, auto: 0, walk: 3}
+  - n: 2
+    id: S02
+    what: Load the basket
+    key_points:
+      - {text: "Single layer with the rings not touching", type: technique}
+      - {text: "Fill the basket at bench height and then lift it", type: ergonomic}
+    why: Rings that touch temper unevenly
+    time_s: {manual: 18, auto: 0, walk: 4}
+    tools: [FX-420]
+    images:
+      - {src: img/sw-htt-010/s02-1.svg, caption: Single layer with rings not touching}
+  - n: 3
+    id: S03
+    what: Place the basket and start the recipe
+    key_points:
+      - {text: "Heat-resistant gloves and face shield on before opening the door", type: safety}
+      - {text: "Center the basket on the rails", type: technique}
+    why: Radiant heat at the door burns exposed skin and an off-center basket can tip
+    time_s: {manual: 10, auto: 14400, walk: 3}
+    tools: [FX-420]
+    images:
+      - {src: img/sw-htt-010/s03-1.svg, caption: Basket centered on the rails}
+  - n: 4
+    id: S04
+    what: Verify the soak record
+    key_points:
+      - {text: "Soak time at least 120 minutes at setpoint on the furnace record", type: quality, kc: true}
+      - {text: "Compare the load thermocouple reading with the furnace display", type: technique}
+    why: A short soak leaves residual stress that cracks rings in service
+    time_s: {manual: 6, auto: 0, walk: 3}
+    check:
+      characteristic: soak temperature at the load
+      gauge: GA-0702
+      frequency: first batch of each shift
+      reaction: Hold the batch and notify the quality engineer
+    gauges: [GA-0702]
+    images:
+      - {src: img/sw-htt-010/s04-1.svg, caption: Soak record at setpoint}
+  - n: 5
+    id: S05
+    what: Unload after cooldown
+    key_points:
+      - {text: "Do not unload until the display reads below 60 C", type: safety}
+      - {text: "Use the basket lifter and never bare hands", type: technique}
+    why: Rings at tempering temperature burn through gloves, and the lifter keeps hands clear
+    time_s: {manual: 10, auto: 0, walk: 4}
+    tools: [TL-044]
+    images:
+      - {src: img/sw-htt-010/s05-1.svg, caption: Lifter engaged on the basket}
+  - n: 6
+    id: S06
+    what: Tag and transfer
+    key_points:
+      - {text: "Batch tag shows furnace, recipe and date", type: quality}
+      - {text: "Move the basket to the cooling rack for 10 minutes before transfer", type: technique}
+    why: Untagged batches lose traceability and warm rings crack on cold steel
+    time_s: {manual: 8, auto: 0, walk: 6}
+history:
+  - {rev: A, date: 2026-03-23, change: Initial release}
+  - {rev: B, date: 2026-10-05, change: Added face shield before opening the furnace door, suggestion: SW-2026-0083}

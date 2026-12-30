@@ -1,0 +1,17 @@
+# expect: effective: required when status is released
+doc_id: SW-TST-999
+title: Example released without an effective date
+area: Test
+cell: Cell 1
+operation: 10
+part_numbers: [EX-9999]
+revision: A
+status: released
+owner_role: process_engineer
+takt_s: 60
+standard_wip: 1
+steps:
+  - n: 1
+    what: Do the thing
+    why: Because
+    time_s: {manual: 10}
