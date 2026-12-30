@@ -90,7 +90,7 @@ def test_validate_with_nothing_to_validate_fails(tmp_path, capsys):
 def test_render_one_file_to_stdout(capsys):
     assert main(["render", str(SEED_DIR / "SW-LAP-010.rev-C.yaml")]) == 0
     assert capsys.readouterr().out.startswith(
-        "# Lap and inspect seal face\n\n| Document | Revision"
+        "# Flat lap and inspect seal rings\n\n| Document | Revision"
     )
 
 

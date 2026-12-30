@@ -38,7 +38,7 @@ def test_the_top_is_the_title_above_one_row_of_identifying_fields():
     doc = load_document(SEED_DIR / "SW-LAP-010.rev-C.yaml")
     md = render_markdown(doc)
     assert md.startswith(
-        "# Lap and inspect seal face\n\n"
+        "# Flat lap and inspect seal rings\n\n"
         "| Document | Revision | Status | Effective | Area | Cell | Operation | Owner role "
         "| Takt | Standard WIP |\n"
         "|---|---|---|---|---|---|---|---|---|---|\n"
@@ -60,7 +60,9 @@ def test_the_top_is_the_title_above_one_row_of_identifying_fields():
         "Takt",
         "Standard WIP",
     ]
-    assert html.index("<h1>Lap and inspect seal face</h1>") < html.index('<table class="doc">')
+    assert html.index("<h1>Flat lap and inspect seal rings</h1>") < html.index(
+        '<table class="doc">'
+    )
 
 
 def test_part_numbers_are_listed_under_references_not_at_the_top():
@@ -124,14 +126,14 @@ def test_markdown_table_cells_escape_pipes_and_newlines():
 def test_image_urls_take_the_image_base_with_or_without_a_trailing_slash():
     doc = load_document(SEED_DIR / "SW-LAP-010.rev-C.yaml")
     plain = render_html(doc)
-    assert 'src="img/sw-lap-010/s06-1.svg"' in plain
+    assert 'src="img/sw-lap-010/s08-1.svg"' in plain
     assert 'src="img/tools/ga-0457.svg"' in plain
     for base in ("/assets/", "/assets"):
         html = render_html(doc, image_base=base)
-        assert 'src="/assets/img/sw-lap-010/s06-1.svg"' in html
+        assert 'src="/assets/img/sw-lap-010/s08-1.svg"' in html
         assert 'src="/assets/img/tools/ga-0457.svg"' in html
         md = render_markdown(doc, image_base=base)
-        assert 'src="/assets/img/sw-lap-010/s06-1.svg"' in md
+        assert 'src="/assets/img/sw-lap-010/s08-1.svg"' in md
 
 
 def test_step_pictures_sit_inside_the_step_and_tools_get_their_own_column():
@@ -140,9 +142,9 @@ def test_step_pictures_sit_inside_the_step_and_tools_get_their_own_column():
     assert "Tools / gauges</th>" in html
     assert "<h2>Pictures" not in html and 'class="catalog"' not in html
     assert html.count('class="pics"') == sum(1 for s in doc.steps if s.images)
-    step_six = next(s for s in doc.steps if s.n == 6)
-    assert len(step_six.images) == 3
-    assert all(f'src="{i.src}"' in html for i in step_six.images)
+    flatness = next(s for s in doc.steps if s.id == "S08")
+    assert len(flatness.images) == 2
+    assert all(f'src="{i.src}"' in html for i in flatness.images)
     assert 'class="chip gauge"' in html
     assert html.count('class="thumb"') == sum(len(s.tools) + len(s.all_gauges) for s in doc.steps)
 

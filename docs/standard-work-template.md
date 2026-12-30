@@ -10,7 +10,7 @@ and committed for editors; CI fails if the two drift apart.
 
 ```yaml
 doc_id: SW-LAP-010
-title: Lap and inspect seal face
+title: Flat lap and inspect seal rings
 area: Finishing
 cell: Lapping 2
 operation: 40
@@ -35,14 +35,14 @@ references:
   drawing: EX-1001
   bom: BM-118                                # link to the controlled bill of materials
 steps:
-  - n: 6
-    id: S06
+  - n: 8
+    id: S08
     what: Check flatness                       # important step
     key_points:                                # how
       - {text: "No more than 2 light bands", type: quality, kc: true}
-      - {text: "Wipe face with lint-free cloth first", type: technique}
+      - {text: "Set the flat on a clean, dry face and press lightly", type: technique}
     why: Out-of-flat faces leak in the field   # reason
-    time_s: {manual: 18, auto: 0, walk: 3}
+    time_s: {manual: 11, auto: 0, walk: 3}
     tools: [TL-032]                            # non-gauge tools, by catalog id
     gauges: [GA-0457]                          # gauges, by catalog id
     check:                                     # built-in quality
@@ -51,14 +51,15 @@ steps:
       frequency: every 5th ring
       reaction: Stop, quarantine back to last good check, call lead
     images:                                    # one or more pictures, each with a caption
-      - {src: img/sw-lap-010/s06-1.svg, caption: Wipe the face}
-      - {src: img/sw-lap-010/s06-2.svg, caption: Place the flat on the face}
-      - {src: img/sw-lap-010/s06-3.svg, caption: Count the light bands}
+      - {src: img/sw-lap-010/s08-1.svg, caption: Set the flat on the face}
+      - {src: img/sw-lap-010/s08-2.svg, caption: Count the light bands}
 history:
   - {rev: C, date: 2026-11-02, change: Added slurry splash hazard, suggestion: SW-2026-0098}
 ```
 
-The full document is `data/seed/documents/SW-LAP-010.rev-C.yaml`. Quote key-point text and
+The full document is `data/seed/documents/SW-LAP-010.rev-C.yaml`, eight steps that follow a flat
+lapping cycle: enable the machine, check the slurry flow, load and set separators, run the cycle,
+turn the marked rings, unload and rinse, wipe and inspect, check flatness. Quote key-point text and
 captions in flow mappings: a comma inside an unquoted scalar ends the value.
 
 ## Fields
@@ -231,6 +232,22 @@ history and, in HTML, a sign-off block. A tool without a photo shows a neutral p
 The templates are fixed Jinja2 and never call a model. HTML is autoescaped; Markdown table cells
 escape `|` and newlines. `--image-base` prefixes picture URLs in both formats; a missing trailing
 slash is added.
+
+### One-page PDF
+
+The HTML sheet has a compact print layout (`@media print`, Letter landscape). `scripts/sheet_pdf.py`
+prints a document to a PDF with headless Edge or Chrome and picks the largest zoom at which the whole
+sheet still fits on one page:
+
+```bash
+uv run python scripts/sheet_pdf.py ../data/seed/documents/SW-LAP-010.rev-C.yaml --out ../SW-LAP-010.rev-C.pdf
+uv run python scripts/sheet_pdf.py ../data/seed/documents/SW-LAP-010.rev-C.yaml --paper ledger --out ../SW-LAP-010.rev-C.ledger.pdf
+```
+
+`--paper` is one of `letter` (default), `legal`, `ledger`, `a4` or `a3`, always landscape. A sheet with
+many steps and pictures fits a Letter page only at a small text size, so use `ledger` or `a3` when it
+must be read at arm's length. The script needs a browser and is not part of CI; set `BROWSER` to use
+one that is not installed in the usual place.
 
 ## Seed documents
 

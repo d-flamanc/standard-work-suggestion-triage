@@ -80,10 +80,6 @@ def finger(x: float, y: float) -> str:
 # --- scenes: each returns the drawing inside the 240 x 160 frame -------------------------------
 
 
-def s_plate() -> str:
-    return rect(30, 70, 180, 22) + ring(120, 60, 28, 10) + rect(176, 100, 40, 38, "#bcd7f2")
-
-
 def s_rings4() -> str:
     positions = [(90, 62), (150, 62), (90, 112), (150, 112)]
     return rect(55, 24, 130, 112, "#e3e8f1") + "".join(ring(x, y, 22, 8) for x, y in positions)
@@ -340,9 +336,43 @@ def s_pins() -> str:
     return rect(50, 100, 140, 24, "#aeb9ca") + pins + ring(118, 60, 26, 10)
 
 
+def s_cylinder() -> str:
+    ticks = "".join(line(112, 44 + 14 * i, 124, 44 + 14 * i) for i in range(6))
+    return (
+        rect(104, 38, 32, 92, "#ffffff")
+        + rect(104, 88, 32, 42, "#9ec9ef")
+        + ticks
+        + line(120, 12, 120, 38, "#4a90d9")
+        + text(176, 88, "30 s", ACCENT, 14)
+    )
+
+
+def s_turn() -> str:
+    arrow = (
+        f'<path d="M72 64 A52 52 0 0 1 168 64" fill="none" stroke="{ACCENT}" stroke-width="4"/>'
+        f'<polygon points="168,80 158,62 180,62" fill="{ACCENT}"/>'
+    )
+    return (
+        ring(120, 104, 32, 12)
+        + line(120, 74, 120, 84, WARN)
+        + arrow
+        + text(120, 146, "mark, turn", ACCENT, 10)
+    )
+
+
+def s_stack() -> str:
+    layers = "".join(
+        rect(70, 108 - 20 * i, 100, 16, STEEL)
+        + rect(64, 124 - 20 * i, 112, 4, "#d9b98a", "#7a5a2e")
+        for i in range(3)
+    )
+    return layers + text(120, 146, "cardboard between rings", INK, 9)
+
+
 # fmt: off
 SCENES: dict[str, Callable[[], str]] = {
-    "plate": s_plate, "rings4": s_rings4, "fingers": s_fingers, "traveler": s_traveler,
+    "cylinder": s_cylinder, "turn": s_turn, "stack": s_stack,
+    "rings4": s_rings4, "fingers": s_fingers, "traveler": s_traveler,
     "ok_reject": s_ok_reject, "wipe": s_wipe, "flat": s_flat, "bands": s_bands, "tray": s_tray,
     "door": s_door, "chart": s_chart, "dial": s_dial, "label": s_label, "box": s_box,
     "wheel": s_wheel, "arbor": s_arbor, "stand_clear": s_stand_clear, "points": s_points,
@@ -354,9 +384,10 @@ SCENES: dict[str, Callable[[], str]] = {
 
 # Which drawing each step picture uses. Keyed by the path under img/ without the extension.
 STEP_SCENES: dict[str, str] = {
-    "sw-lap-010/s01-1": "plate", "sw-lap-010/s02-1": "rings4", "sw-lap-010/s02-2": "fingers",
-    "sw-lap-010/s03-1": "traveler", "sw-lap-010/s05-1": "ok_reject", "sw-lap-010/s06-1": "wipe",
-    "sw-lap-010/s06-2": "flat", "sw-lap-010/s06-3": "bands",
+    "sw-lap-010/s01-1": "door", "sw-lap-010/s02-1": "cylinder", "sw-lap-010/s03-1": "rings4",
+    "sw-lap-010/s03-2": "fingers", "sw-lap-010/s04-1": "traveler", "sw-lap-010/s05-1": "turn",
+    "sw-lap-010/s06-1": "stack", "sw-lap-010/s07-1": "wipe", "sw-lap-010/s07-2": "ok_reject",
+    "sw-lap-010/s08-1": "flat", "sw-lap-010/s08-2": "bands",
     "sw-asm-010/s01-1": "tray", "sw-asm-010/s02-1": "oring", "sw-asm-010/s03-1": "ring_seat",
     "sw-asm-010/s03-2": "two_hand", "sw-asm-010/s04-1": "spring", "sw-asm-010/s05-1": "star",
     "sw-asm-010/s06-1": "clips",
