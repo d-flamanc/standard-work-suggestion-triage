@@ -1,0 +1,20 @@
+# expect: is listed as both high energy and low energy
+doc_id: SW-TST-999
+title: Example with one hazard on both energy lists
+area: Test
+cell: Cell 1
+operation: 10
+part_numbers: [EX-9999]
+revision: A
+status: draft
+owner_role: process_engineer
+takt_s: 60
+standard_wip: 1
+hazards:
+  high_energy: [pinch point at press]
+  low_energy: [pinch point at press]
+steps:
+  - n: 1
+    what: Do the thing
+    why: Because
+    time_s: {manual: 10}

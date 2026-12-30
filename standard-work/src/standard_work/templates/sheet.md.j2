@@ -6,7 +6,9 @@
 
 **{{ s.labels.ppe }}:** {{ s.ppe | join("; ") if s.ppe else s.labels.none }}
 
-**{{ s.labels.hazards }}:** {{ s.hazards | join("; ") if s.hazards else s.labels.none }}
+**{{ s.labels.high_energy }}:** {{ s.high_energy | join("; ") if s.high_energy else s.labels.none }}
+
+**{{ s.labels.low_energy }}:** {{ s.low_energy | join("; ") if s.low_energy else s.labels.none }}
 
 {% if s.tools %}
 **{{ s.labels.tools }}:** {% for t in s.tools %}{{ t.id }} {{ t.name | md_cell }}{% if t.gauge %} ({{ s.labels.gauge | lower }}){% endif %}{% if not loop.last %}; {% endif %}{% endfor %}

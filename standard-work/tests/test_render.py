@@ -74,6 +74,26 @@ def test_part_numbers_are_listed_under_references_not_at_the_top():
     assert html.index("EX-1001, EX-1002") > html.index("<strong>References:</strong>")
 
 
+def test_hazards_are_split_into_high_energy_and_low_energy():
+    doc = load_document(SEED_DIR / "SW-LAP-010.rev-C.yaml")
+    md = render_markdown(doc)
+    assert "**High energy:** pinch point at lap plate\n\n**Low energy:** slurry splash\n" in md
+    assert "Hazards" not in md
+    html = render_html(doc)
+    boxes = re.findall(r'<div class="(high|low)">\s*<h2>([^<]*)</h2>\s*<ul><li>([^<]*)</li>', html)
+    assert boxes == [
+        ("high", "High energy", "pinch point at lap plate"),
+        ("low", "Low energy", "slurry splash"),
+    ]
+    assert "<h2>Hazards</h2>" not in html
+
+
+def test_an_empty_energy_list_prints_none():
+    doc = load_document(SEED_DIR / "SW-PKG-010.rev-A.yaml")
+    assert "**High energy:** None\n" in render_markdown(doc)
+    assert re.search(r'<div class="high">\s*<h2>High energy</h2>\s*None', render_html(doc))
+
+
 def test_sheet_shows_the_check_and_the_cycle_time():
     md = render_markdown(load_document(SEED_DIR / "SW-LAP-010.rev-C.yaml"))
     assert "**Characteristic:** face flatness" in md

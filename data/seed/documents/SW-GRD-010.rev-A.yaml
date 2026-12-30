@@ -12,7 +12,7 @@ owner_role: process_engineer
 takt_s: 150
 standard_wip: 2
 ppe: [safety glasses, hearing protection, face shield]
-hazards: [wheel breakage, rotating work spindle, coolant splash]
+hazards: {high_energy: [wheel breakage, rotating work spindle], low_energy: [coolant splash]}
 tools:
   - {id: FX-330, name: ring arbor, image: img/tools/fx-330.svg}
   - {id: TL-022, name: dressing stick, image: img/tools/tl-022.svg}

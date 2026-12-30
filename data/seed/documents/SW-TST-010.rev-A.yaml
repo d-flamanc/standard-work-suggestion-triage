@@ -12,7 +12,7 @@ owner_role: quality_engineer
 takt_s: 90
 standard_wip: 2
 ppe: [safety glasses, hearing protection]
-hazards: [stored air pressure, pinch point at fixture clamp]
+hazards: {high_energy: [stored air pressure], low_energy: [pinch point at fixture clamp]}
 tools:
   - {id: FX-610, name: test fixture, image: img/tools/fx-610.svg}
   - {id: GA-0901, name: pressure decay tester, gauge: true, image: img/tools/ga-0901.svg}

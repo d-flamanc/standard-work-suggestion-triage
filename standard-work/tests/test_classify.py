@@ -539,18 +539,32 @@ CASES: tuple[Case, ...] = (
     Case("PPE added", lambda d: d["ppe"].append("hearing protection"), SAFETY, (PE, EHS), ("ppe",)),
     Case("PPE removed", lambda d: d.update(ppe=[]), SAFETY, (PE, EHS), ("ppe",)),
     Case(
-        "hazard added",
-        lambda d: d["hazards"].append("slurry splash"),
+        "low-energy hazard added",
+        lambda d: d["hazards"]["low_energy"].append("slurry splash"),
         SAFETY,
         (PE, EHS),
-        ("hazards",),
+        ("hazards.low_energy",),
     ),
     Case(
-        "hazard reworded",
-        lambda d: d.update(hazards=["pinch point at the ram"]),
+        "high-energy hazard added",
+        lambda d: d["hazards"]["high_energy"].append("stored air pressure"),
         SAFETY,
         (PE, EHS),
-        ("hazards",),
+        ("hazards.high_energy",),
+    ),
+    Case(
+        "high-energy hazard reworded",
+        lambda d: d["hazards"].update(high_energy=["pinch point at the ram"]),
+        SAFETY,
+        (PE, EHS),
+        ("hazards.high_energy",),
+    ),
+    Case(
+        "hazard moved from high energy to low energy",
+        lambda d: d["hazards"].update(high_energy=[], low_energy=["pinch point at press"]),
+        SAFETY,
+        (PE, EHS),
+        ("hazards.high_energy", "hazards.low_energy"),
     ),
     Case(
         "safety key point added",
@@ -628,11 +642,11 @@ CASES: tuple[Case, ...] = (
         "quality and safety",
         lambda d: (
             step(d, "S03")["check"].update(gauge="GA-0460"),
-            d["hazards"].append("slurry splash"),
+            d["hazards"]["low_energy"].append("slurry splash"),
         ),
         SAFETY,
         (PE, QE, EHS),
-        ("steps[S03].check.gauge", "hazards"),
+        ("steps[S03].check.gauge", "hazards.low_energy"),
     ),
     Case(
         "all four classes",
@@ -892,7 +906,9 @@ def test_bare_paths_are_classified_at_the_most_severe_class_their_shape_allows()
 
 
 def test_a_trial_is_required_from_process_upward():
-    assert [classify(p).trial_required for p in (["title"], ["takt_s"], ["hazards"])] == [
+    assert [
+        classify(p).trial_required for p in (["title"], ["takt_s"], ["hazards.high_energy"])
+    ] == [
         False,
         True,
         True,

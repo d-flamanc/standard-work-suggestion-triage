@@ -128,6 +128,14 @@ class HistoryEntry(_Model):
     suggestion: Annotated[str, StringConstraints(pattern=r"^SW-\d{4}-\d{4}$")] | None = None
 
 
+class Hazards(_Model):
+    """Hazards on the job, split by energy. Which side a hazard falls on follows the plant's EHS
+    standard for high-energy work. The template records that call; it never makes it."""
+
+    high_energy: list[Text] = Field(default_factory=list)
+    low_energy: list[Text] = Field(default_factory=list)
+
+
 class Document(_Model):
     doc_id: DocId
     title: Text
@@ -142,7 +150,7 @@ class Document(_Model):
     takt_s: float = Field(gt=0)
     standard_wip: int = Field(ge=0)
     ppe: list[Text] = Field(default_factory=list)
-    hazards: list[Text] = Field(default_factory=list)
+    hazards: Hazards = Field(default_factory=Hazards)
     tools: list[Tool] = Field(default_factory=list)
     references: References = Field(default_factory=References)
     steps: list[Step] = Field(min_length=1)
@@ -192,10 +200,18 @@ class Document(_Model):
                     )
         problems.extend(self._step_equipment_problems())
 
-        for name in ("part_numbers", "ppe", "hazards"):
+        for name in ("part_numbers", "ppe"):
             values = getattr(self, name)
             if len(values) != len(set(values)):
                 problems.append(f"{name}: entries must be unique")
+        for name in ("high_energy", "low_energy"):
+            values = getattr(self.hazards, name)
+            if len(values) != len(set(values)):
+                problems.append(f"hazards.{name}: entries must be unique")
+        high = {h.casefold() for h in self.hazards.high_energy}
+        for hazard in self.hazards.low_energy:
+            if hazard.casefold() in high:
+                problems.append(f"hazards: '{hazard}' is listed as both high energy and low energy")
 
         if self.status in (Status.RELEASED, Status.OBSOLETE) and self.effective is None:
             problems.append(f"effective: required when status is {self.status.value}")

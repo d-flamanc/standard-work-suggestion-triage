@@ -12,7 +12,7 @@ owner_role: quality_engineer
 takt_s: 300
 standard_wip: 2
 ppe: [safety glasses, nitrile gloves]
-hazards: [heavy fixture plate over 10 kg, probe and table pinch point]
+hazards: {high_energy: [], low_energy: [heavy fixture plate over 10 kg, probe and table pinch point]}
 tools:
   - {id: FX-701, name: fixture plate, image: img/tools/fx-701.svg}
   - {id: TL-060, name: lint-free wipes, image: img/tools/tl-060.svg}

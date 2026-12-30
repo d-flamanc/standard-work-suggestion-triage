@@ -35,7 +35,8 @@ LABELS: dict[str, Any] = {
     "machine": "Machine time",
     "wip": "Standard WIP",
     "ppe": "PPE",
-    "hazards": "Hazards",
+    "high_energy": "High energy",
+    "low_energy": "Low energy",
     "tools": "Tools and gauges",
     "tools_gauges": "Tools / gauges",
     "tool_list": "Tools",
@@ -157,7 +158,8 @@ def build_sheet(doc: Document) -> dict[str, Any]:
         "takt_exceeded": tak.exceeds,
         "standard_wip": doc.standard_wip,
         "ppe": doc.ppe,
-        "hazards": doc.hazards,
+        "high_energy": doc.hazards.high_energy,
+        "low_energy": doc.hazards.low_energy,
         "tools": tools,
         "references": [
             (labels[name], value)

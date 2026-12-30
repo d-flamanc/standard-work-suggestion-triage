@@ -44,6 +44,30 @@
       "title": "Check",
       "type": "object"
     },
+    "Hazards": {
+      "additionalProperties": false,
+      "description": "Hazards on the job, split by energy. Which side a hazard falls on follows the plant's EHS\nstandard for high-energy work. The template records that call; it never makes it.",
+      "properties": {
+        "high_energy": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "High Energy",
+          "type": "array"
+        },
+        "low_energy": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Low Energy",
+          "type": "array"
+        }
+      },
+      "title": "Hazards",
+      "type": "object"
+    },
     "HistoryEntry": {
       "additionalProperties": false,
       "properties": {
@@ -449,12 +473,7 @@
       "type": "array"
     },
     "hazards": {
-      "items": {
-        "minLength": 1,
-        "type": "string"
-      },
-      "title": "Hazards",
-      "type": "array"
+      "$ref": "#/$defs/Hazards"
     },
     "tools": {
       "items": {

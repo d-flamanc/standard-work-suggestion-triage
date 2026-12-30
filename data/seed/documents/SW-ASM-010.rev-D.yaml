@@ -12,7 +12,7 @@ owner_role: process_engineer
 takt_s: 180
 standard_wip: 3
 ppe: [safety glasses, cut-resistant gloves]
-hazards: [pinch point at arbor press, stored spring force during compression, sharp edge on gland]
+hazards: {high_energy: [pinch point at arbor press, stored spring force during compression], low_energy: [sharp edge on gland]}
 tools:
   - {id: FX-540, name: assembly fixture, image: img/tools/fx-540.svg}
   - {id: TL-052, name: arbor press, image: img/tools/tl-052.svg}

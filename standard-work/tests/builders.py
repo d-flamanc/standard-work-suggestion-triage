@@ -26,7 +26,7 @@ BASE: dict[str, Any] = {
     "takt_s": 95,
     "standard_wip": 4,
     "ppe": ["safety glasses"],
-    "hazards": ["pinch point at press"],
+    "hazards": {"high_energy": ["pinch point at press"], "low_energy": ["sharp edge on part"]},
     "tools": [
         {"id": "FX-221", "name": "part carrier", "image": "img/tools/fx-221.jpg"},
         {"id": "TL-031", "name": "dispenser"},

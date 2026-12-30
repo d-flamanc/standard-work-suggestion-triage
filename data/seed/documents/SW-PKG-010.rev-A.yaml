@@ -12,7 +12,7 @@ owner_role: area_lead
 takt_s: 60
 standard_wip: 6
 ppe: [safety glasses, cut-resistant gloves]
-hazards: [box cutter blade, boxes over 12 kg, pinch point at tape dispenser]
+hazards: {high_energy: [], low_energy: [box cutter blade, boxes over 12 kg, pinch point at tape dispenser]}
 tools:
   - {id: FX-810, name: pack bench jig, image: img/tools/fx-810.svg}
   - {id: TL-071, name: tape dispenser, image: img/tools/tl-071.svg}

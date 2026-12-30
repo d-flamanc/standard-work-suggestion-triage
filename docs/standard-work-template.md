@@ -22,7 +22,9 @@ owner_role: process_engineer
 takt_s: 95
 standard_wip: 4
 ppe: [safety glasses, cut-resistant gloves]
-hazards: [pinch point at lap plate, slurry splash]
+hazards:
+  high_energy: [pinch point at lap plate]
+  low_energy: [slurry splash]
 tools:
   - {id: FX-221, name: ring carrier, image: img/tools/fx-221.svg}
   - {id: TL-032, name: monochromatic light, image: img/tools/tl-032.svg}
@@ -72,7 +74,8 @@ captions in flow mappings: a comma inside an unquoted scalar ends the value.
 | `effective` | date | Required once the status is `released` or `obsolete`. |
 | `owner_role` | role | One of `area_lead`, `process_engineer`, `quality_engineer`, `ehs`. |
 | `takt_s`, `standard_wip` | number, integer | Takt (greater than zero) and standard work in process. |
-| `ppe`, `hazards` | lists of text | Unique entries. |
+| `ppe` | list of text | Unique entries. |
+| `hazards` | mapping | `high_energy` and `low_energy`, each a list of text with unique entries. A hazard is on one list only. See [Hazards](#hazards). |
 | `tools` | list | The document's catalog of tools, fixtures and gauges: `id` (`FX-221`), `name`, `gauge: true` for measuring equipment, and an optional photo `image`. Ids are unique. Steps refer to catalog entries by id. |
 | `references` | mapping | `pfmea`, `control_plan`, `drawing` and `bom`: the IDs of the controlled documents this one links to. The bill of materials is linked, not listed (see [Bill of materials](#bill-of-materials)). |
 | `steps` | list, at least one | See below. |
@@ -126,6 +129,17 @@ holds no parts or BOM data.
 
 Changing the link is a `quality_critical` change, like any other change to `references`.
 
+### Hazards
+
+Hazards are listed by energy: `hazards.high_energy` and `hazards.low_energy`. A hazard goes on one
+list only, and either list may be empty (the sheet prints "None"). The sheet shows them as two boxes,
+HIGH ENERGY and LOW ENERGY, side by side with PPE.
+
+Where the line between the two falls is the plant's EHS standard for high-energy work. The template
+does not define it and no code decides it; the author of the document records the call and EHS
+reviews it, because any change to either list is a `safety` change. The hazards in the seed
+documents are invented for this project and are not drawn from any plant's standard.
+
 ### Step identity and cycle time
 
 **Step identity.** The diff in the next stage compares revisions by step identity. That is the step
@@ -147,8 +161,8 @@ Validation runs three layers and reports all of them:
 1. **Models.** Types, patterns and the cross-field rules in `Document.integrity_problems`:
    all-or-none and unique step ids, increasing step numbers, unique tool ids, `check.gauge` must name
    a tool with `gauge: true`, each step's `tools`, `gauges` and pictures unique and present in the
-   catalog under the right list, unique `ppe`,
-   `hazards` and `part_numbers`, `effective` required for released and obsolete revisions, and
+   catalog under the right list, unique `ppe` and `part_numbers`, unique entries in each hazard list
+   and no hazard on both lists, `effective` required for released and obsolete revisions, and
    history revisions unique and not later than the document.
 2. **JSON Schema.** The published schema must accept what the models accept. A failure here means
    the committed schema is stale and is reported as `schema drift`.
@@ -165,7 +179,7 @@ released revision with no history entry. The seed documents validate with no war
 
 ### Invalid examples
 
-`standard-work/examples/invalid/` holds thirteen documents, each broken in one way. The first line of
+`standard-work/examples/invalid/` holds fourteen documents, each broken in one way. The first line of
 each file is `# expect: <message>`, the error the validator must report. A test runs all of them, so
 a rule cannot be removed without a failing test.
 
@@ -183,6 +197,7 @@ a rule cannot be removed without a failing test.
 | `mixed-step-ids` | some steps with ids and some without |
 | `negative-time` | a negative time |
 | `duplicate-key` | the same YAML key twice (a silent overwrite in most loaders) |
+| `hazard-on-both-energy-lists` | one hazard listed as both high energy and low energy |
 | `zero-takt` | takt of zero |
 
 ## Rendering
@@ -199,7 +214,7 @@ layout. The top is the document title above one row of identifying fields:
 | Document | Revision | Status | Effective | Area | Cell | Operation | Owner role | Takt | Standard WIP |
 |---|---|---|---|---|---|---|---|---|---|
 
-followed by a banner with the hazards, PPE and the document's tools and gauges,
+followed by a banner with the high-energy and low-energy hazards, PPE and the document's tools and gauges,
 and then the step table, with the columns
 
 | # | Important step | Key points | Reason | Time | Tools / gauges | Quality check |

@@ -6,6 +6,7 @@ decided later, from the path and the content on either side of it, by ``rules.py
 
 Path syntax: ``steps[S06].check.gauge``, ``steps[S06].key_points[1].text``, ``tools[GA-0457]``,
 ``steps[S06].gauges[GA-0457]``, ``steps[S06].images[img/flat.jpg].caption``, ``ppe``,
+``hazards.high_energy``, ``hazards.low_energy``,
 ``references.control_plan``, ``references.bom``. A
 step is named by its id when both documents give every step an id, otherwise by its number ``n``.
 A step's pictures are named by their file, its tools and gauges by their ids.
@@ -331,8 +332,15 @@ def diff(base: Document, proposed: Document) -> list[Change]:
     out: list[Change] = []
     for name in ("title", "area", "cell", "operation", "owner_role", "takt_s", "standard_wip"):
         _compare(out, name, getattr(base, name), getattr(proposed, name))
-    for name in ("part_numbers", "ppe", "hazards"):
+    for name in ("part_numbers", "ppe"):
         _compare(out, name, getattr(base, name), getattr(proposed, name))
+    for name in ("high_energy", "low_energy"):
+        _compare(
+            out,
+            f"hazards.{name}",
+            getattr(base.hazards, name),
+            getattr(proposed.hazards, name),
+        )
     for name in ("pfmea", "control_plan", "drawing", "bom"):
         _compare(
             out,

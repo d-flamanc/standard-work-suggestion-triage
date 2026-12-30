@@ -139,7 +139,12 @@ RULES: tuple[Rule, ...] = (
         "references (PFMEA, control plan, drawing, bill of materials)",
     ),
     Rule("part-numbers", r"part_numbers", QUALITY, "part_numbers"),
-    Rule("hazards-ppe", r"hazards|ppe", SAFETY, "hazards, ppe"),
+    Rule(
+        "hazards-ppe",
+        r"hazards\.(high_energy|low_energy)|ppe",
+        SAFETY,
+        "hazards (high energy and low energy), ppe",
+    ),
 )
 
 # Fields an edit does not own. doc_id must match (diff raises otherwise); the rest are set by the

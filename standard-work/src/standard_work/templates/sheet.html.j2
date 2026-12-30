@@ -15,7 +15,9 @@
   th { background: #f0f0f0; }
   p.line { margin: 8px 0; }
   .banner { display: flex; gap: 12px; margin: 8px 0; }
-  .banner > div { flex: 1; border: 2px solid #c62828; padding: 6px 8px; }
+  .banner > div { flex: 1; border: 2px solid #555; padding: 6px 8px; }
+  .banner .high { border-color: #c62828; background: #fdecec; }
+  .banner .low { border-color: #ef6c00; }
   .banner .ppe { border-color: #1565c0; }
   .banner h2 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; }
   .banner ul { margin: 0; padding-left: 16px; }
@@ -56,9 +58,13 @@
 </table>
 
 <div class="banner">
-  <div class="hazards">
-    <h2>{{ s.labels.hazards }}</h2>
-    {% if s.hazards %}<ul>{% for h in s.hazards %}<li>{{ h }}</li>{% endfor %}</ul>{% else %}{{ s.labels.none }}{% endif %}
+  <div class="high">
+    <h2>{{ s.labels.high_energy }}</h2>
+    {% if s.high_energy %}<ul>{% for h in s.high_energy %}<li>{{ h }}</li>{% endfor %}</ul>{% else %}{{ s.labels.none }}{% endif %}
+  </div>
+  <div class="low">
+    <h2>{{ s.labels.low_energy }}</h2>
+    {% if s.low_energy %}<ul>{% for h in s.low_energy %}<li>{{ h }}</li>{% endfor %}</ul>{% else %}{{ s.labels.none }}{% endif %}
   </div>
   <div class="ppe">
     <h2>{{ s.labels.ppe }}</h2>

@@ -58,9 +58,14 @@ def test_there_are_invalid_examples():
 
 INTEGRITY_CASES = [
     (
-        "duplicate hazards",
-        lambda d: d["hazards"].append("pinch point at press"),
-        "hazards: entries must be unique",
+        "duplicate high-energy hazards",
+        lambda d: d["hazards"]["high_energy"].append("pinch point at press"),
+        "hazards.high_energy: entries must be unique",
+    ),
+    (
+        "the same hazard on both sides",
+        lambda d: d["hazards"]["low_energy"].append("Pinch point at press"),
+        "is listed as both high energy and low energy",
     ),
     (
         "history later than the document",

@@ -12,7 +12,7 @@ owner_role: process_engineer
 takt_s: 480
 standard_wip: 1
 ppe: [safety glasses, heat-resistant gloves, face shield]
-hazards: [hot surfaces up to 250 C, radiant heat at the furnace door, burn from hot baskets]
+hazards: {high_energy: [hot surfaces up to 250 C, radiant heat at the furnace door], low_energy: [burn from hot baskets]}
 tools:
   - {id: FX-420, name: furnace basket, image: img/tools/fx-420.svg}
   - {id: TL-044, name: basket lifter, image: img/tools/tl-044.svg}
