@@ -1,0 +1,8 @@
+part_no: EX-3001
+revision: A
+effective: 2026-02-20
+lines:
+  - {component: EX-2001, qty: 1, uom: ea, operation: 80}
+  - {component: EX-9404, qty: 1, uom: ea, operation: 80}
+  - {component: EX-9401, qty: 1, uom: ea, operation: 80}
+  - {component: EX-9402, qty: 1, uom: ea, operation: 80}

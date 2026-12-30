@@ -2,7 +2,9 @@
 
 The sheet is rendered from a document by fixed templates; nothing here calls a model. A language
 other than English uses the document's own translation, falling back to the English text field by
-field.
+field. Each step shows its tools, gauges and check under the step name and its pictures in a column
+on the right; the tools and gauges are also listed once, with photos, above the steps. When a parts
+library is given, the materials the document's parts consume at its operation are listed too.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from typing import Any
 
 from jinja2 import Environment, PackageLoader, select_autoescape
 
+from .bom import PartsLibrary, materials_for
 from .metrics import machine_time_s, takt_check
 from .models import Document
 
@@ -31,8 +34,24 @@ LABELS: dict[str, dict[str, Any]] = {
         "ppe": "Required PPE",
         "hazards": "Hazards",
         "tools": "Tools and gauges",
+        "tool_list": "Tools",
+        "gauge_list": "Gauges",
         "gauge": "Gauge",
+        "used_in": "Used in steps",
+        "check_marker": "check",
+        "pictures": "Pictures",
+        "photo": "Photo",
+        "no_photo": "no photo",
         "none": "None",
+        "materials": "Materials at operation",
+        "part": "Part",
+        "bom_rev": "BOM rev",
+        "component": "Component",
+        "description": "Description",
+        "qty": "Qty",
+        "uom": "Unit",
+        "note": "Note",
+        "bom": "BOM",
         "steps": "Steps",
         "step": "Step",
         "important_step": "Important step",
@@ -90,8 +109,24 @@ LABELS: dict[str, dict[str, Any]] = {
         "ppe": "EPP requerido",
         "hazards": "Peligros",
         "tools": "Herramientas y calibres",
+        "tool_list": "Herramientas",
+        "gauge_list": "Calibres",
         "gauge": "Calibre",
+        "used_in": "Usado en los pasos",
+        "check_marker": "verificación",
+        "pictures": "Imágenes",
+        "photo": "Foto",
+        "no_photo": "sin foto",
         "none": "Ninguno",
+        "materials": "Materiales en la operación",
+        "part": "Parte",
+        "bom_rev": "Rev. de lista de materiales",
+        "component": "Componente",
+        "description": "Descripción",
+        "qty": "Cant.",
+        "uom": "Unidad",
+        "note": "Nota",
+        "bom": "Lista de materiales",
         "steps": "Pasos",
         "step": "Paso",
         "important_step": "Paso importante",
@@ -153,7 +188,9 @@ def _env() -> Environment:
     return env
 
 
-def build_sheet(doc: Document, lang: str = "en") -> dict[str, Any]:
+def build_sheet(
+    doc: Document, lang: str = "en", parts: PartsLibrary | None = None
+) -> dict[str, Any]:
     """Everything a template needs, with the language resolved and the time arithmetic done."""
     translation = None
     if lang != "en":
@@ -162,11 +199,25 @@ def build_sheet(doc: Document, lang: str = "en") -> dict[str, Any]:
             raise ValueError(f"{doc.doc_id} rev {doc.revision} has no '{lang}' translation")
     labels = LABELS.get(lang, LABELS["en"])
     by_step = {t.step: t for t in translation.steps} if translation else {}
+    tool_names = translation.tools if translation else {}
+    tools_by_id = {t.id: t for t in doc.tools}
+
+    def tool_view(tool_id: str, check_gauge: bool = False) -> dict[str, Any]:
+        tool = tools_by_id[tool_id]
+        return {
+            "id": tool.id,
+            "name": tool_names.get(tool.id, tool.name),
+            "gauge": tool.gauge,
+            "image": tool.image,
+            "check": check_gauge,
+        }
 
     steps = []
     for step in doc.steps:
         st = by_step.get(step.key)
         kp_texts = st.key_points if st and st.key_points else [kp.text for kp in step.key_points]
+        captions = st.captions if st and st.captions else [i.caption for i in step.images]
+        check_gauge = step.check.gauge if step.check else None
         steps.append(
             {
                 "n": step.n,
@@ -183,9 +234,25 @@ def build_sheet(doc: Document, lang: str = "en") -> dict[str, Any]:
                 ],
                 "time": step.time_s,
                 "check": step.check,
-                "image": step.image,
+                "images": [
+                    {"src": img.src, "caption": caption}
+                    for img, caption in zip(step.images, captions, strict=True)
+                ],
+                "tools": [tool_view(t) for t in step.tools],
+                "gauges": [tool_view(g, g == check_gauge) for g in step.all_gauges],
             }
         )
+
+    catalog = [
+        {
+            **tool_view(tool.id),
+            "used_in": [s.n for s in doc.steps if tool.id in s.tools or tool.id in s.all_gauges],
+        }
+        for tool in doc.tools
+    ]
+    bom_pins = ", ".join(
+        f"{part} {labels['rev']} {rev}" for part, rev in doc.references.bom.items()
+    )
 
     tak = takt_check(doc)
     return {
@@ -209,13 +276,15 @@ def build_sheet(doc: Document, lang: str = "en") -> dict[str, Any]:
         "standard_wip": doc.standard_wip,
         "ppe": (translation.ppe if translation and translation.ppe else doc.ppe),
         "hazards": (translation.hazards if translation and translation.hazards else doc.hazards),
-        "tools": doc.tools,
+        "tools": catalog,
+        "materials": materials_for(doc, parts) if parts is not None else [],
         "references": [
             (labels[name], value)
             for name, value in (
                 ("pfmea", doc.references.pfmea),
                 ("control_plan", doc.references.control_plan),
                 ("drawing", doc.references.drawing),
+                ("bom", bom_pins),
             )
             if value
         ],
@@ -224,11 +293,26 @@ def build_sheet(doc: Document, lang: str = "en") -> dict[str, Any]:
     }
 
 
-def render_markdown(doc: Document, lang: str = "en") -> str:
-    return _env().get_template("sheet.md.j2").render(s=build_sheet(doc, lang))
+def _base(image_base: str) -> str:
+    """A prefix for image paths that always ends in a slash, unless it is empty."""
+    return image_base if not image_base or image_base.endswith("/") else image_base + "/"
 
 
-def render_html(doc: Document, lang: str = "en", image_base: str = "") -> str:
+def render_markdown(
+    doc: Document, lang: str = "en", image_base: str = "", parts: PartsLibrary | None = None
+) -> str:
     return (
-        _env().get_template("sheet.html.j2").render(s=build_sheet(doc, lang), image_base=image_base)
+        _env()
+        .get_template("sheet.md.j2")
+        .render(s=build_sheet(doc, lang, parts), image_base=_base(image_base))
+    )
+
+
+def render_html(
+    doc: Document, lang: str = "en", image_base: str = "", parts: PartsLibrary | None = None
+) -> str:
+    return (
+        _env()
+        .get_template("sheet.html.j2")
+        .render(s=build_sheet(doc, lang, parts), image_base=_base(image_base))
     )

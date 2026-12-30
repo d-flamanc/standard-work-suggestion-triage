@@ -1,8 +1,10 @@
-"""``sw``: validate, render, diff and classify standard work documents.
+"""``sw``: validate, render, diff and classify standard work documents, and look up their BOMs.
 
-sw validate data/seed/documents
+sw validate data/seed/documents --parts data/seed/parts
 sw render data/seed/documents/SW-LAP-010.rev-C.yaml --format html > sheet.html
 sw render data/seed/documents --format both --lang all --out rendered
+sw bom SW-ASM-010
+sw where-used EX-1001
 sw diff base.yaml proposed.yaml
 sw classify base.yaml proposed.yaml --model-class minor
 sw urgent "the guard is missing on the lap plate"
@@ -18,38 +20,63 @@ import sys
 from pathlib import Path
 
 from .analyze import analyze
+from .bom import PartsLibrary, default_parts_dir, materials_for, where_used
 from .diff import diff
+from .library import DocumentLibrary
 from .models import next_revision
 from .render import render_html, render_markdown
 from .rules import classify_change, rules_table
 from .safety import urgent_safety
 from .schema import SCHEMA_PATH, schema_text
-from .validate import expand_paths, validate_paths
+from .validate import expand_paths, validate_parts, validate_paths
 from .yamlio import load_document
+
+
+def _print_report(rep, strict: bool) -> bool:
+    bad = bool(rep.errors) or (strict and bool(rep.warnings))
+    note = f"  ({len(rep.warnings)} warning(s))" if rep.warnings else ""
+    print(f"{'FAIL' if bad else 'OK  '}  {rep.source}{note}")
+    for e in rep.errors:
+        print(f"      error: {e}")
+    for w in rep.warnings:
+        print(f"      warn:  {w}")
+    return bad
 
 
 def _validate(args: argparse.Namespace) -> int:
     asset_root = Path(args.check_assets) if args.check_assets else None
-    reports = validate_paths(args.paths, asset_root)
+    parts = None
+    part_reports = []
+    if args.parts:
+        parts, part_reports = validate_parts(args.parts)
+    reports = validate_paths(args.paths, asset_root, parts)
     if not reports:
         print("no YAML documents found", file=sys.stderr)
         return 1
-    failed = 0
-    for rep in reports:
-        bad = bool(rep.errors) or (args.strict and bool(rep.warnings))
-        failed += bad
-        note = f"  ({len(rep.warnings)} warning(s))" if rep.warnings else ""
-        print(f"{'FAIL' if bad else 'OK  '}  {rep.source}{note}")
-        for e in rep.errors:
-            print(f"      error: {e}")
-        for w in rep.warnings:
-            print(f"      warn:  {w}")
+    failed = sum(_print_report(rep, args.strict) for rep in part_reports)
+    failed += sum(_print_report(rep, args.strict) for rep in reports)
     print(f"\n{len(reports)} document file(s), {failed} failing")
+    if part_reports:
+        print(f"{len(part_reports)} parts file(s) checked")
     return 1 if failed else 0
 
 
 def _languages(doc, lang: str) -> list[str]:
     return ["en", *sorted(doc.translations)] if lang == "all" else [lang]
+
+
+def _parts_for_render(args: argparse.Namespace) -> PartsLibrary | None:
+    """The parts library to list materials from: ``--parts``, else the default one if present."""
+    if args.no_parts:
+        return None
+    root = Path(args.parts) if args.parts else default_parts_dir()
+    if not (root / "parts.yaml").is_file():
+        return None
+    library, problems = PartsLibrary.load(root)
+    broken = [p for p in problems if p.errors]
+    if broken:
+        raise ValueError(f"the parts data in {root} does not validate: run `sw validate --parts`")
+    return library
 
 
 def _render(args: argparse.Namespace) -> int:
@@ -61,14 +88,15 @@ def _render(args: argparse.Namespace) -> int:
         return 2
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
+    parts = _parts_for_render(args)
     for path in files:
         doc = load_document(path)
         for lang in _languages(doc, args.lang):
             for fmt in formats:
                 text = (
-                    render_markdown(doc, lang)
+                    render_markdown(doc, lang, image_base=args.image_base, parts=parts)
                     if fmt == "md"
-                    else render_html(doc, lang, image_base=args.image_base)
+                    else render_html(doc, lang, image_base=args.image_base, parts=parts)
                 )
                 if out is None:
                     sys.stdout.write(text)
@@ -77,6 +105,72 @@ def _render(args: argparse.Namespace) -> int:
                     target = out / f"{doc.doc_id}.rev-{doc.revision}{suffix}.{fmt}"
                     target.write_text(text, encoding="utf-8", newline="\n")
                     print(f"wrote {target}")
+    return 0
+
+
+def _resolve_document(target: str, args: argparse.Namespace):
+    """A document file, or the released revision of a document ID from the library."""
+    if Path(target).is_file():
+        return load_document(target)
+    library = DocumentLibrary(args.documents)
+    doc = library.current(target)
+    if doc is None:
+        raise ValueError(f"{target}: not a file, and no released document with that ID")
+    return doc
+
+
+def _load_parts(args: argparse.Namespace) -> PartsLibrary:
+    library, problems = PartsLibrary.load(args.parts)
+    errors = [f"{p.source}: {e}" for p in problems for e in p.errors]
+    if errors:
+        raise ValueError("the parts data does not validate:\n  " + "\n  ".join(errors))
+    return library
+
+
+def _bom(args: argparse.Namespace) -> int:
+    doc = _resolve_document(args.target, args)
+    materials = materials_for(doc, _load_parts(args))
+    if args.json:
+        data = {
+            "doc_id": doc.doc_id,
+            "revision": doc.revision,
+            "operation": doc.operation,
+            "materials": [m.to_dict() for m in materials],
+        }
+        print(json.dumps(data, indent=2, ensure_ascii=False))
+        return 0
+    print(f"{doc.doc_id} rev {doc.revision}: operation {doc.operation}")
+    if not materials:
+        print("  no materials are consumed at this operation (or no BOM revision is pinned)")
+    for m in materials:
+        print(f"  {m.part_no} {m.description}  [BOM rev {m.bom_revision}]")
+        for line in m.lines:
+            note = f"  ({line.note})" if line.note else ""
+            print(f"    {line.component:<9} {line.qty:g} {line.uom:<4} {line.description}{note}")
+    return 0
+
+
+def _where_used(args: argparse.Namespace) -> int:
+    result = where_used(args.part, _load_parts(args), DocumentLibrary(args.documents))
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+        return 0
+    print(f"{result.part_no} {result.description}".rstrip())
+    print("  documents for this part:")
+    for d in result.as_part or ():
+        print(f"    {d.doc_id} rev {d.revision}  op {d.operation}  {d.title}")
+    if not result.as_part:
+        print("    none")
+    print("  used as a component in:")
+    for use, docs in result.as_component:
+        print(
+            f"    {use.parent} (BOM rev {use.bom_revision})  op {use.line.operation}  "
+            f"{use.line.qty:g} {use.line.uom}"
+        )
+        for d in docs:
+            print(f"      -> {d.doc_id} rev {d.revision}  {d.title}")
+    if not result.as_component:
+        print("    nowhere")
     return 0
 
 
@@ -163,7 +257,14 @@ def build_parser() -> argparse.ArgumentParser:
     v = sub.add_parser("validate", help="validate document files or directories")
     v.add_argument("paths", nargs="+")
     v.add_argument(
-        "--check-assets", metavar="DIR", help="also require step images to exist under DIR"
+        "--check-assets",
+        metavar="DIR",
+        help="also require step pictures and tool photos to exist under DIR",
+    )
+    v.add_argument(
+        "--parts",
+        metavar="DIR",
+        help="also validate the parts directory and check each document against it",
     )
     v.add_argument("--strict", action="store_true", help="treat warnings as failures")
     v.set_defaults(func=_validate)
@@ -173,8 +274,24 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--format", choices=["md", "html", "both"], default="md")
     r.add_argument("--lang", default="en", help="en, a translated language code, or all")
     r.add_argument("--out", metavar="DIR")
-    r.add_argument("--image-base", default="", help="prefix for step image URLs in HTML")
+    r.add_argument("--image-base", default="", help="prefix for picture URLs on the sheet")
+    r.add_argument("--parts", metavar="DIR", help="parts directory (default: SW_PARTS_DIR or seed)")
+    r.add_argument("--no-parts", action="store_true", help="leave the materials table out")
     r.set_defaults(func=_render)
+
+    b = sub.add_parser("bom", help="the materials a document's parts consume at its operation")
+    b.add_argument("target", help="a document file, or a document ID (its released revision)")
+    b.add_argument("--documents", metavar="DIR", help="documents directory (default: seed)")
+    b.add_argument("--parts", metavar="DIR", help="parts directory (default: SW_PARTS_DIR or seed)")
+    b.add_argument("--json", action="store_true")
+    b.set_defaults(func=_bom)
+
+    w = sub.add_parser("where-used", help="documents that govern a part, and its parent parts")
+    w.add_argument("part", help="a part number, e.g. EX-1001")
+    w.add_argument("--documents", metavar="DIR", help="documents directory (default: seed)")
+    w.add_argument("--parts", metavar="DIR", help="parts directory (default: SW_PARTS_DIR or seed)")
+    w.add_argument("--json", action="store_true")
+    w.set_defaults(func=_where_used)
 
     s = sub.add_parser("schema", help="print, write or check the published JSON Schema")
     group = s.add_mutually_exclusive_group()

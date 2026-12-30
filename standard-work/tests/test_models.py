@@ -29,9 +29,9 @@ standard_wip: 4
 ppe: [safety glasses, cut-resistant gloves]
 hazards: [pinch point at lap plate, slurry splash]
 tools:
-  - {id: FX-221, name: ring carrier}
-  - {id: GA-0457, name: optical flat, gauge: true}
-references: {pfmea: PF-118, control_plan: CP-118, drawing: EX-1001}
+  - {id: FX-221, name: ring carrier, image: img/tools/fx-221.jpg}
+  - {id: GA-0457, name: optical flat, gauge: true, image: img/tools/ga-0457.jpg}
+references: {pfmea: PF-118, control_plan: CP-118, drawing: EX-1001, bom: {EX-1001: B}}
 steps:
   - n: 6
     what: Check flatness
@@ -40,12 +40,16 @@ steps:
       - {text: "Wipe face with lint-free cloth first", type: technique}
     why: Out-of-flat faces leak in the field
     time_s: {manual: 18, auto: 0, walk: 3}
+    tools: [FX-221]
+    gauges: [GA-0457]
     check:
       characteristic: face flatness
       gauge: GA-0457
       frequency: every 5th ring
       reaction: Stop, quarantine back to last good check, call lead
-    image: img/sw-lap-010-06.jpg
+    images:
+      - {src: img/sw-lap-010/s06-1.jpg, caption: Place the flat on the face}
+      - {src: img/sw-lap-010/s06-2.jpg, caption: Count the light bands}
 history:
   - {rev: C, date: 2026-11-02, change: Added slurry splash hazard, suggestion: SW-2026-0098}
 """
@@ -53,6 +57,28 @@ history:
     doc = Document.model_validate(data)
     assert not doc.uses_step_ids
     assert doc.steps[0].key == "6"
+    assert [i.src for i in doc.steps[0].images] == [
+        "img/sw-lap-010/s06-1.jpg",
+        "img/sw-lap-010/s06-2.jpg",
+    ]
+    assert doc.steps[0].tools == ["FX-221"]
+    assert doc.steps[0].all_gauges == ["GA-0457"]
+    assert doc.references.bom == {"EX-1001": "B"}
+
+
+def test_a_check_gauge_counts_as_a_step_gauge_even_when_not_listed():
+    data = base_data()
+    step = next(s for s in data["steps"] if s["id"] == "S03")
+    step["gauges"] = []
+    doc = Document.model_validate(data)
+    assert doc.step_by_key("S03").all_gauges == ["GA-0457"]
+
+
+def test_the_single_picture_field_of_earlier_documents_is_rejected():
+    data = base_data()
+    data["steps"][0]["image"] = "img/s01.jpg"
+    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+        Document.model_validate(data)
 
 
 @pytest.mark.parametrize(

@@ -15,10 +15,13 @@ standard_wip: 4
 ppe: [safety glasses, cut-resistant gloves]
 hazards: [pinch point at lap plate]
 tools:
-  - {id: FX-221, name: ring carrier}
-  - {id: TL-031, name: slurry dispenser}
-  - {id: GA-0457, name: optical flat, gauge: true}
-references: {pfmea: PF-118, control_plan: CP-118, drawing: EX-1001}
+  - {id: FX-221, name: ring carrier, image: img/tools/fx-221.svg}
+  - {id: TL-031, name: slurry dispenser, image: img/tools/tl-031.svg}
+  - {id: TL-032, name: monochromatic light, image: img/tools/tl-032.svg}
+  - {id: TL-033, name: inspection lamp, image: img/tools/tl-033.svg}
+  - {id: GA-0457, name: optical flat, gauge: true, image: img/tools/ga-0457.svg}
+  - {id: GA-0459, name: visual limit sample, gauge: true, image: img/tools/ga-0459.svg}
+references: {pfmea: PF-118, control_plan: CP-118, drawing: EX-1001, bom: {EX-1001: B, EX-1002: A}}
 steps:
   - n: 1
     id: S01
@@ -28,6 +31,9 @@ steps:
       - {text: Slurry level above the minimum mark on the reservoir, type: technique}
     why: A damaged plate or dry slurry cuts new scratches into the seal face
     time_s: {manual: 10, auto: 0, walk: 2}
+    tools: [TL-031]
+    images:
+      - {src: img/sw-lap-010/s01-1.svg, caption: Plate face and slurry level}
   - n: 2
     id: S02
     what: Load rings into the carrier
@@ -36,6 +42,10 @@ steps:
       - {text: Keep fingers clear of the plate edge while seating the carrier, type: safety}
     why: Rings that touch chip each other, and fingers at the plate edge are a pinch point
     time_s: {manual: 14, auto: 0, walk: 0}
+    tools: [FX-221]
+    images:
+      - {src: img/sw-lap-010/s02-1.svg, caption: "Four rings seated, none touching"}
+      - {src: img/sw-lap-010/s02-2.svg, caption: Fingers clear of the plate edge}
   - n: 3
     id: S03
     what: Start the lap cycle
@@ -44,6 +54,8 @@ steps:
       - {text: Recipe number matches the traveler, type: quality, kc: true}
     why: The wrong recipe removes the wrong amount of material
     time_s: {manual: 6, auto: 240, walk: 0}
+    images:
+      - {src: img/sw-lap-010/s03-1.svg, caption: Recipe number on the traveler and the screen}
   - n: 4
     id: S04
     what: Unload and rinse the rings
@@ -51,6 +63,7 @@ steps:
       - {text: Rinse with deionized water until no slurry remains, type: technique}
     why: Dried slurry hides scratches and contaminates the flatness check
     time_s: {manual: 12, auto: 0, walk: 3}
+    tools: [FX-221]
   - n: 5
     id: S05
     what: Inspect the face visually
@@ -63,6 +76,10 @@ steps:
       characteristic: face appearance
       frequency: every ring
       reaction: Reject to the red bin and call lead
+    tools: [TL-033]
+    gauges: [GA-0459]
+    images:
+      - {src: img/sw-lap-010/s05-1.svg, caption: Acceptable face and rejected face}
   - n: 6
     id: S06
     what: Check flatness
@@ -76,7 +93,11 @@ steps:
       gauge: GA-0457
       frequency: every 5th ring
       reaction: Stop, quarantine back to last good check, call lead
-    image: img/sw-lap-010-06.svg
+    tools: [TL-032]
+    images:
+      - {src: img/sw-lap-010/s06-1.svg, caption: Wipe the face}
+      - {src: img/sw-lap-010/s06-2.svg, caption: Place the flat on the face}
+      - {src: img/sw-lap-010/s06-3.svg, caption: Count the light bands}
   - n: 7
     id: S07
     what: Mark and move the rings

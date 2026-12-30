@@ -48,7 +48,7 @@ More detail: [docs/architecture.md](docs/architecture.md).
 | Milestone | Scope | State |
 |---|---|---|
 | 1. Foundation | Layout, uv projects, CI | done |
-| 2. Standard work template | Schema, models, 8 synthetic documents, validator, renderer | done |
+| 2. Standard work template | Schema, models, 8 synthetic documents with pictures, tools, gauges and BOM pins, validator, renderer | done |
 | 3. Change classification | `diff`, `classify`, takt, references, safety backstop | done |
 | 4. Intake and triage call | Email parsing, form, LLM extraction and triage | planned |
 | 5. Communication | Roster, templates, mail adapters, signed links | planned |
@@ -81,9 +81,14 @@ cd standard-work
 uv sync
 uv run pytest -q
 
-# validate the synthetic documents, then print a printable sheet
-uv run sw validate ../data/seed/documents --check-assets ../data/seed/documents
+# validate the synthetic documents, their pictures and their parts data, then print a sheet
+uv run sw validate ../data/seed/documents --check-assets ../data/seed/documents \
+                   --parts ../data/seed/parts --strict
 uv run sw render ../data/seed/documents/SW-LAP-010.rev-C.yaml
+
+# which materials does an operation consume, and where is a part used?
+uv run sw bom SW-ASM-010
+uv run sw where-used EX-1001
 
 # what does a proposed revision touch, how severe is it, who must approve it?
 uv run sw classify ../data/seed/documents/SW-LAP-010.rev-B.yaml \
@@ -102,13 +107,13 @@ Documentation: [standard work template](docs/standard-work-template.md) ·
 ## Repository layout
 
 ```
-standard-work/   schema, Pydantic models, validator, renderer, diff + classify (no LLM)
+standard-work/   schema, Pydantic models, validator, renderer, parts and BOM, diff + classify (no LLM)
 offline-eval/    golden suggestions, recorder, judge, scorers, per-slice reports, recorded fixtures
 service/         intake (email, form), triage call, mail adapters, approvals API, Lambda handler, deploy
 workflow/        tool servers, orchestrator, durable runs, suite, release gate
 live-eval/       scoring from production records, KPIs
 docs/            architecture, template, change-control policy, communication, evaluation reports
-data/seed/       synthetic documents and roster (Example Plant; EX- part numbers)
+data/seed/       synthetic documents and pictures, parts and bills of material (Example Plant; EX- part numbers)
 ```
 
 ## Tech stack

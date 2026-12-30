@@ -1,0 +1,7 @@
+part_no: EX-1002
+revision: A
+effective: 2026-02-01
+lines:
+  - {component: EX-9002, qty: 1, uom: ea, operation: 10}
+  - {component: EX-9150, qty: 0.005, uom: m3, operation: 30, note: furnace atmosphere per ring}
+  - {component: EX-9101, qty: 3, uom: ml, operation: 40, note: process material per ring}

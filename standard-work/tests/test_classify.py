@@ -93,7 +93,38 @@ def remove_step(key: str) -> Mutation:
 
 
 def remove_tool(tool_id: str) -> Mutation:
-    return lambda d: d.update(tools=[t for t in d["tools"] if t["id"] != tool_id])
+    def mutate(d: dict[str, Any]) -> None:
+        d["tools"] = [t for t in d["tools"] if t["id"] != tool_id]
+        for s in d["steps"]:
+            s["tools"] = [t for t in s.get("tools", []) if t != tool_id]
+            s["gauges"] = [g for g in s.get("gauges", []) if g != tool_id]
+
+    return mutate
+
+
+def make_gauge(tool_id: str) -> Mutation:
+    """Turn a step tool into a gauge, as a reviewer would have to when relabeling it."""
+
+    def mutate(d: dict[str, Any]) -> None:
+        next(t for t in d["tools"] if t["id"] == tool_id)["gauge"] = True
+        for s in d["steps"]:
+            if tool_id in s.get("tools", []):
+                s["tools"].remove(tool_id)
+                s["gauges"] = [*s.get("gauges", []), tool_id]
+
+    return mutate
+
+
+def two_step_tools(d: dict[str, Any]) -> None:
+    step(d, "S01")["tools"] = ["FX-221", "TL-031"]
+
+
+def two_step_gauges(d: dict[str, Any]) -> None:
+    step(d, "S03")["gauges"] = ["GA-0457", "GA-0460"]
+
+
+def add_step_with(**extra: Any) -> Mutation:
+    return lambda d: d["steps"].append({**deepcopy(NEW_STEP), **extra})
 
 
 def remove_check(d: dict[str, Any]) -> None:
@@ -117,6 +148,7 @@ class Case:
     roles: tuple[str, ...]
     includes: tuple[str, ...] = ()
     translations: bool = False
+    setup: Mutation | None = None
 
     @property
     def trial(self) -> bool:
@@ -147,18 +179,60 @@ CASES: tuple[Case, ...] = (
         ("steps[S02].why",),
     ),
     Case(
-        "step image changed",
-        lambda d: step(d, "S03").update(image="img/s03-new.jpg"),
+        "step picture replaced",
+        lambda d: step(d, "S03")["images"][0].update(src="img/s03-new.jpg"),
         MINOR,
         (AL,),
-        ("steps[S03].image",),
+        ("steps[S03].images[img/s03-1.jpg]", "steps[S03].images[img/s03-new.jpg]"),
     ),
     Case(
-        "step image added",
-        lambda d: step(d, "S01").update(image="img/s01.jpg"),
+        "step picture caption reworded",
+        lambda d: step(d, "S03")["images"][0].update(caption="Seat the flat on the face"),
         MINOR,
         (AL,),
-        ("steps[S01].image",),
+        ("steps[S03].images[img/s03-1.jpg].caption",),
+    ),
+    Case(
+        "step picture added",
+        lambda d: step(d, "S01").update(images=[{"src": "img/s01-1.jpg", "caption": "Seat it"}]),
+        MINOR,
+        (AL,),
+        ("steps[S01].images[img/s01-1.jpg]",),
+    ),
+    Case(
+        "step picture removed",
+        lambda d: step(d, "S03")["images"].pop(),
+        MINOR,
+        (AL,),
+        ("steps[S03].images[img/s03-2.jpg]",),
+    ),
+    Case(
+        "step pictures reordered",
+        lambda d: step(d, "S03")["images"].reverse(),
+        MINOR,
+        (AL,),
+        ("steps[S03].images",),
+    ),
+    Case(
+        "tool photo added",
+        lambda d: d["tools"][1].update(image="img/tools/tl-031.jpg"),
+        MINOR,
+        (AL,),
+        ("tools[TL-031].image",),
+    ),
+    Case(
+        "tool photo replaced",
+        lambda d: d["tools"][0].update(image="img/tools/fx-221-b.jpg"),
+        MINOR,
+        (AL,),
+        ("tools[FX-221].image",),
+    ),
+    Case(
+        "gauge photo removed",
+        lambda d: d["tools"][2].pop("image"),
+        MINOR,
+        (AL,),
+        ("tools[GA-0457].image",),
     ),
     Case(
         "translation title only",
@@ -192,6 +266,24 @@ CASES: tuple[Case, ...] = (
         MINOR,
         (AL,),
         ("translations[es].hazards",),
+        translations=True,
+    ),
+    Case(
+        "translation tool name",
+        lambda d: d["translations"]["es"]["tools"].update({"FX-221": "soporte"}),
+        MINOR,
+        (AL,),
+        ("translations[es].tools",),
+        translations=True,
+    ),
+    Case(
+        "translation picture captions",
+        lambda d: next(s for s in d["translations"]["es"]["steps"] if s["step"] == "S03").update(
+            captions=["Ponga el plano", "Cuente las bandas"]
+        ),
+        MINOR,
+        (AL,),
+        ("translations[es].steps[S03].captions",),
         translations=True,
     ),
     Case(
@@ -244,7 +336,13 @@ CASES: tuple[Case, ...] = (
         (PE,),
         ("tools[TL-050]",),
     ),
-    Case("non-gauge tool removed", remove_tool("TL-031"), PROCESS, (PE,), ("tools[TL-031]",)),
+    Case(
+        "non-gauge tool removed",
+        remove_tool("TL-031"),
+        PROCESS,
+        (PE,),
+        ("tools[TL-031]", "steps[S02].tools[TL-031]"),
+    ),
     Case(
         "non-gauge tool renamed",
         lambda d: d["tools"][0].update(name="part holder"),
@@ -253,6 +351,45 @@ CASES: tuple[Case, ...] = (
         ("tools[FX-221].name",),
     ),
     Case("tools reordered", swap_tools, PROCESS, (PE,), ("tools",)),
+    Case(
+        "step tool added",
+        lambda d: step(d, "S01").update(tools=["FX-221", "TL-031"]),
+        PROCESS,
+        (PE,),
+        ("steps[S01].tools[TL-031]",),
+    ),
+    Case(
+        "step tool removed",
+        lambda d: step(d, "S01").update(tools=[]),
+        PROCESS,
+        (PE,),
+        ("steps[S01].tools[FX-221]",),
+    ),
+    Case(
+        "step tools reordered",
+        lambda d: step(d, "S01")["tools"].reverse(),
+        PROCESS,
+        (PE,),
+        ("steps[S01].tools",),
+        setup=two_step_tools,
+    ),
+    Case(
+        "step gauges reordered",
+        lambda d: step(d, "S03")["gauges"].reverse(),
+        PROCESS,
+        (PE,),
+        ("steps[S03].gauges",),
+        setup=two_step_gauges,
+    ),
+    Case(
+        "step with pictures and tools added",
+        add_step_with(
+            tools=["FX-221"], images=[{"src": "img/s05-1.jpg", "caption": "Wipe the stop"}]
+        ),
+        PROCESS,
+        (AL, PE),
+        ("steps[S05]", "steps[S05].tools[FX-221]", "steps[S05].images[img/s05-1.jpg]"),
+    ),
     Case("takt changed", lambda d: d.update(takt_s=100), PROCESS, (PE,), ("takt_s",)),
     Case(
         "standard WIP changed",
@@ -376,10 +513,64 @@ CASES: tuple[Case, ...] = (
     Case("gauge tool removed", remove_tool("GA-0460"), QUALITY, (PE, QE), ("tools[GA-0460]",)),
     Case(
         "tool becomes a gauge",
-        lambda d: d["tools"][0].update(gauge=True),
+        make_gauge("FX-221"),
         QUALITY,
         (PE, QE),
-        ("tools[FX-221].gauge",),
+        ("tools[FX-221].gauge", "steps[S01].tools[FX-221]", "steps[S01].gauges[FX-221]"),
+    ),
+    Case(
+        "step gauge added",
+        lambda d: step(d, "S01").update(gauges=["GA-0460"]),
+        QUALITY,
+        (PE, QE),
+        ("steps[S01].gauges[GA-0460]",),
+    ),
+    Case(
+        "step gauge removed",
+        lambda d: step(d, "S03").update(gauges=[]),
+        QUALITY,
+        (PE, QE),
+        ("steps[S03].gauges[GA-0457]",),
+    ),
+    Case(
+        "step gauge swapped",
+        lambda d: step(d, "S03").update(gauges=["GA-0460"]),
+        QUALITY,
+        (PE, QE),
+        ("steps[S03].gauges[GA-0457]", "steps[S03].gauges[GA-0460]"),
+    ),
+    Case(
+        "step with a gauge and pictures added",
+        add_step_with(
+            gauges=["GA-0460"], images=[{"src": "img/s05-1.jpg", "caption": "Wipe the stop"}]
+        ),
+        QUALITY,
+        (AL, PE, QE),
+        ("steps[S05].gauges[GA-0460]", "steps[S05].images[img/s05-1.jpg]"),
+    ),
+    Case(
+        "BOM revision pin changed",
+        lambda d: d["references"]["bom"].update({"EX-1001": "C"}),
+        QUALITY,
+        (PE, QE),
+        ("references.bom[EX-1001]",),
+    ),
+    Case(
+        "BOM revision pin removed",
+        lambda d: d["references"].update(bom={}),
+        QUALITY,
+        (PE, QE),
+        ("references.bom[EX-1001]",),
+    ),
+    Case(
+        "BOM revision pin added with its part",
+        lambda d: (
+            d["part_numbers"].append("EX-1002"),
+            d["references"]["bom"].update({"EX-1002": "A"}),
+        ),
+        QUALITY,
+        (PE, QE),
+        ("part_numbers", "references.bom[EX-1002]"),
     ),
     Case(
         "PFMEA reference changed",
@@ -539,8 +730,11 @@ CASES: tuple[Case, ...] = (
 
 def edited(case: Case) -> tuple[Document, Document]:
     data = base_data(case.translations)
+    if case.setup:
+        case.setup(data)
+    base = Document.model_validate(deepcopy(data))
     case.mutate(data)
-    return base_doc(case.translations), Document.model_validate(data)
+    return base, Document.model_validate(data)
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c.name)

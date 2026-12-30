@@ -14,10 +14,10 @@ standard_wip: 6
 ppe: [safety glasses, cut-resistant gloves]
 hazards: [box cutter blade, boxes over 12 kg, pinch point at tape dispenser]
 tools:
-  - {id: FX-810, name: pack bench jig}
-  - {id: TL-071, name: tape dispenser}
-  - {id: GA-1101, name: barcode verifier, gauge: true}
-references: {pfmea: PF-160, control_plan: CP-160, drawing: EX-2001}
+  - {id: FX-810, name: pack bench jig, image: img/tools/fx-810.svg}
+  - {id: TL-071, name: tape dispenser, image: img/tools/tl-071.svg}
+  - {id: GA-1101, name: barcode verifier, gauge: true, image: img/tools/ga-1101.svg}
+references: {pfmea: PF-160, control_plan: CP-160, drawing: EX-2001, bom: {EX-2001: B, EX-2002: A, EX-3001: A}}
 steps:
   - n: 1
     id: S01
@@ -32,6 +32,8 @@ steps:
       gauge: GA-1101
       frequency: every box
       reaction: Stop packing and reprint the label and quarantine the last box and call lead
+    images:
+      - {src: img/sw-pkg-010/s01-1.svg, caption: Label and traveler side by side}
   - n: 2
     id: S02
     what: Place seals in the cavity tray
@@ -40,6 +42,9 @@ steps:
       - {text: "Seal faces never touch the tray surface", type: quality}
     why: Face contact scratches the lapped surface
     time_s: {manual: 12, auto: 0, walk: 2}
+    tools: [FX-810]
+    images:
+      - {src: img/sw-pkg-010/s02-1.svg, caption: One seal per cavity with the face up}
   - n: 3
     id: S03
     what: Add protective paper and close the box
@@ -48,6 +53,8 @@ steps:
       - {text: "Cut the paper with the guarded cutter only", type: safety}
     why: VCI paper prevents corrosion in transit and the guarded cutter keeps the blade covered
     time_s: {manual: 8, auto: 0, walk: 1}
+    images:
+      - {src: img/sw-pkg-010/s03-1.svg, caption: VCI paper wrapped around the seal face}
   - n: 4
     id: S04
     what: Tape and label the box
@@ -56,6 +63,9 @@ steps:
       - {text: "Label flat on the end panel with no wrinkles over the barcode", type: quality}
     why: A wrinkled barcode fails the customer scan
     time_s: {manual: 8, auto: 0, walk: 2}
+    tools: [TL-071]
+    images:
+      - {src: img/sw-pkg-010/s04-1.svg, caption: Label flat on the end panel}
   - n: 5
     id: S05
     what: Stack the box on the pallet

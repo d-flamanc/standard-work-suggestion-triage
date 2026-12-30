@@ -1,0 +1,7 @@
+# Rev A: superseded by rev B (lapping slurry quantity raised).
+part_no: EX-1001
+revision: A
+effective: 2026-02-01
+lines:
+  - {component: EX-9001, qty: 1, uom: ea, operation: 10}
+  - {component: EX-9101, qty: 2.5, uom: ml, operation: 40, note: process material per ring}

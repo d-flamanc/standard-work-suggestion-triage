@@ -24,6 +24,14 @@ StepId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0
 ToolId = Annotated[str, StringConstraints(pattern=r"^[A-Z]{1,4}-\d{2,5}$")]
 PartNumber = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$")]
 LangCode = Annotated[str, StringConstraints(pattern=r"^[a-z]{2}$")]
+# A relative path to a picture: no scheme, no leading slash, no ".." segment, a known extension.
+ImagePath = Annotated[
+    str,
+    StringConstraints(
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_-]*)*"
+        r"\.(?:jpe?g|png|svg|webp|gif)$"
+    ),
+]
 
 
 class KeyPointType(StrEnum):
@@ -46,15 +54,19 @@ class _Model(BaseModel):
 
 
 class Tool(_Model):
+    """A tool, fixture or gauge in the document's catalog. Steps refer to it by id."""
+
     id: ToolId
     name: Text
     gauge: bool = False
+    image: ImagePath | None = None
 
 
 class References(_Model):
     pfmea: Text | None = None
     control_plan: Text | None = None
     drawing: Text | None = None
+    bom: dict[PartNumber, Revision] = Field(default_factory=dict)
 
 
 class KeyPoint(_Model):
@@ -76,6 +88,11 @@ class Check(_Model):
     reaction: Text
 
 
+class Image(_Model):
+    src: ImagePath
+    caption: Text
+
+
 class Step(_Model):
     n: int = Field(ge=1)
     id: StepId | None = None
@@ -84,12 +101,22 @@ class Step(_Model):
     why: Text
     time_s: StepTime
     check: Check | None = None
-    image: Text | None = None
+    images: list[Image] = Field(default_factory=list)
+    tools: list[ToolId] = Field(default_factory=list)
+    gauges: list[ToolId] = Field(default_factory=list)
 
     @property
     def key(self) -> str:
         """Identity of the step across revisions: its id if the document has ids, else its n."""
         return self.id if self.id is not None else str(self.n)
+
+    @property
+    def all_gauges(self) -> list[str]:
+        """The gauges used in this step: those listed, plus the one its check names."""
+        out = list(self.gauges)
+        if self.check is not None and self.check.gauge and self.check.gauge not in out:
+            out.append(self.check.gauge)
+        return out
 
 
 class HistoryEntry(_Model):
@@ -104,12 +131,14 @@ class StepTranslation(_Model):
     what: Text | None = None
     why: Text | None = None
     key_points: list[Text] = Field(default_factory=list)
+    captions: list[Text] = Field(default_factory=list)
 
 
 class Translation(_Model):
     title: Text | None = None
     hazards: list[Text] = Field(default_factory=list)
     ppe: list[Text] = Field(default_factory=list)
+    tools: dict[ToolId, Text] = Field(default_factory=dict)
     steps: list[StepTranslation] = Field(default_factory=list)
 
 
@@ -176,11 +205,15 @@ class Document(_Model):
                         f"steps[{step.key}].check.gauge: {step.check.gauge} is not a gauge tool "
                         "listed in tools"
                     )
+        problems.extend(self._step_equipment_problems())
 
         for name in ("part_numbers", "ppe", "hazards"):
             values = getattr(self, name)
             if len(values) != len(set(values)):
                 problems.append(f"{name}: entries must be unique")
+        for part in self.references.bom:
+            if part not in self.part_numbers:
+                problems.append(f"references.bom: {part} is not in part_numbers")
 
         if self.status in (Status.RELEASED, Status.OBSOLETE) and self.effective is None:
             problems.append(f"effective: required when status is {self.status.value}")
@@ -196,6 +229,30 @@ class Document(_Model):
         problems.extend(self._translation_problems())
         return problems
 
+    def _step_equipment_problems(self) -> list[str]:
+        """Each step's pictures, tools and gauges must be unique and must exist in the catalog."""
+        problems: list[str] = []
+        for step in self.steps:
+            where = f"steps[{step.key}]"
+            sources = [img.src for img in step.images]
+            if len(sources) != len(set(sources)):
+                problems.append(f"{where}.images: the same picture is listed twice")
+            for field, want_gauge in (("tools", False), ("gauges", True)):
+                listed = getattr(step, field)
+                if len(listed) != len(set(listed)):
+                    problems.append(f"{where}.{field}: entries must be unique")
+                for tool_id in listed:
+                    tool = self.tool_by_id(tool_id)
+                    if tool is None:
+                        problems.append(f"{where}.{field}: {tool_id} is not listed in tools")
+                    elif tool.gauge != want_gauge:
+                        kind = "a gauge" if tool.gauge else "not a gauge"
+                        other = "gauges" if tool.gauge else "tools"
+                        problems.append(
+                            f"{where}.{field}: {tool_id} is {kind}; list it under {other}"
+                        )
+        return problems
+
     def _translation_problems(self) -> list[str]:
         problems: list[str] = []
         for lang, tr in self.translations.items():
@@ -206,6 +263,9 @@ class Document(_Model):
                 problems.append(f"{where}.hazards: expected {len(self.hazards)} entries")
             if tr.ppe and len(tr.ppe) != len(self.ppe):
                 problems.append(f"{where}.ppe: expected {len(self.ppe)} entries")
+            for tool_id in tr.tools:
+                if self.tool_by_id(tool_id) is None:
+                    problems.append(f"{where}.tools: unknown tool {tool_id}")
             seen: set[str] = set()
             for st in tr.steps:
                 base = self.step_by_key(st.step)
@@ -219,6 +279,11 @@ class Document(_Model):
                     expected = len(base.key_points)
                     problems.append(
                         f"{where}.steps[{st.step}].key_points: expected {expected} entries"
+                    )
+                if st.captions and len(st.captions) != len(base.images):
+                    expected = len(base.images)
+                    problems.append(
+                        f"{where}.steps[{st.step}].captions: expected {expected} entries"
                     )
         return problems
 

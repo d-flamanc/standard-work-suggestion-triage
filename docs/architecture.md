@@ -72,12 +72,12 @@ can be spoofed. State changes come from authenticated approvers and from the orc
 
 | Folder | Contents | Milestone |
 |---|---|---|
-| `standard-work/` | Template (JSON Schema and Pydantic v2), validator, renderer, `diff`, `classify`, takt and reference checks, safety backstop. No LLM | 2, 3 |
+| `standard-work/` | Template (JSON Schema and Pydantic v2), validator, renderer, parts and BOM reference data (`bom.py`), `diff`, `classify`, takt and reference checks, safety backstop. No LLM | 2, 3 |
 | `service/` | Intake (email, form), triage call, mail adapters (local, SES, Graph), approvals API, Lambda handler, deploy scripts | 4, 5, 8 |
 | `workflow/` | `standard_work` and `changes` tool servers, durable runs, approvals, trial, publish, training sign-off, suite and release gate | 7 |
 | `offline-eval/` | Golden suggestions, recorder, judge, scorers, per-slice reports, recorded fixtures | 6 |
 | `live-eval/` | Scoring from production records, agreement and KPI reports | 9 |
-| `data/seed/` | Synthetic documents and, later, the roster | 2, 5 |
+| `data/seed/` | Synthetic documents and their pictures, parts and bills of material, and, later, the roster | 2, 5 |
 
 Each folder is its own uv project. `standard-work` is a path dependency of the others, so the same
 `diff` and `classify` run in the service, the workflow and the evaluation.

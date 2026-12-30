@@ -1,0 +1,24 @@
+# Part master for Example Plant: synthetic parts only.
+# Documents name the parts they apply to; what each part is made of is in bom/<part>.rev-<R>.yaml.
+parts:
+  # Finished and semi-finished parts (make)
+  - {part_no: EX-1001, description: "Seal ring, rotating, 60 mm", kind: make}
+  - {part_no: EX-1002, description: "Seal ring, stationary, 75 mm", kind: make}
+  - {part_no: EX-1003, description: "Seal ring, extended, 90 mm", kind: make}
+  - {part_no: EX-2001, description: "Cartridge seal, type A", kind: make}
+  - {part_no: EX-2002, description: "Cartridge seal, type B", kind: make}
+  - {part_no: EX-3001, description: Seal service kit, kind: make}
+  # Purchased material and components (buy)
+  - {part_no: EX-9001, description: Sintered ring blank 60 mm, kind: buy}
+  - {part_no: EX-9002, description: Sintered ring blank 75 mm, kind: buy}
+  - {part_no: EX-9003, description: Sintered ring blank 90 mm, kind: buy}
+  - {part_no: EX-9101, description: Diamond lapping slurry 3 um, kind: buy, uom: ml}
+  - {part_no: EX-9150, description: Argon for furnace atmosphere, kind: buy, uom: m3}
+  - {part_no: EX-9201, description: O-ring fluoroelastomer, kind: buy}
+  - {part_no: EX-9202, description: "Spring stainless, standard load", kind: buy}
+  - {part_no: EX-9203, description: "Spring stainless, heavy load", kind: buy}
+  - {part_no: EX-9301, description: Approved seal lubricant, kind: buy, uom: ml}
+  - {part_no: EX-9401, description: Anti-static bag, kind: buy}
+  - {part_no: EX-9402, description: Shipping carton, kind: buy}
+  - {part_no: EX-9403, description: VCI paper sheet, kind: buy}
+  - {part_no: EX-9404, description: Instruction leaflet, kind: buy}

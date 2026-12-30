@@ -84,6 +84,27 @@
       "title": "HistoryEntry",
       "type": "object"
     },
+    "Image": {
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_-]*)*\\.(?:jpe?g|png|svg|webp|gif)$",
+          "title": "Src",
+          "type": "string"
+        },
+        "caption": {
+          "minLength": 1,
+          "title": "Caption",
+          "type": "string"
+        }
+      },
+      "required": [
+        "src",
+        "caption"
+      ],
+      "title": "Image",
+      "type": "object"
+    },
     "KeyPoint": {
       "additionalProperties": false,
       "properties": {
@@ -159,6 +180,16 @@
           ],
           "default": null,
           "title": "Drawing"
+        },
+        "bom": {
+          "patternProperties": {
+            "^[A-Za-z0-9][A-Za-z0-9._-]*$": {
+              "pattern": "^[A-Z]{1,2}$",
+              "type": "string"
+            }
+          },
+          "title": "Bom",
+          "type": "object"
         }
       },
       "title": "References",
@@ -227,18 +258,28 @@
           ],
           "default": null
         },
-        "image": {
-          "anyOf": [
-            {
-              "minLength": 1,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Image"
+        "images": {
+          "items": {
+            "$ref": "#/$defs/Image"
+          },
+          "title": "Images",
+          "type": "array"
+        },
+        "tools": {
+          "items": {
+            "pattern": "^[A-Z]{1,4}-\\d{2,5}$",
+            "type": "string"
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "gauges": {
+          "items": {
+            "pattern": "^[A-Z]{1,4}-\\d{2,5}$",
+            "type": "string"
+          },
+          "title": "Gauges",
+          "type": "array"
         }
       },
       "required": [
@@ -318,6 +359,14 @@
           },
           "title": "Key Points",
           "type": "array"
+        },
+        "captions": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Captions",
+          "type": "array"
         }
       },
       "required": [
@@ -328,6 +377,7 @@
     },
     "Tool": {
       "additionalProperties": false,
+      "description": "A tool, fixture or gauge in the document's catalog. Steps refer to it by id.",
       "properties": {
         "id": {
           "pattern": "^[A-Z]{1,4}-\\d{2,5}$",
@@ -343,6 +393,19 @@
           "default": false,
           "title": "Gauge",
           "type": "boolean"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_-]*)*\\.(?:jpe?g|png|svg|webp|gif)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image"
         }
       },
       "required": [
@@ -383,6 +446,16 @@
           },
           "title": "Ppe",
           "type": "array"
+        },
+        "tools": {
+          "patternProperties": {
+            "^[A-Z]{1,4}-\\d{2,5}$": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "title": "Tools",
+          "type": "object"
         },
         "steps": {
           "items": {

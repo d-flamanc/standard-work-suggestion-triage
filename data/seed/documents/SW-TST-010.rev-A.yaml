@@ -14,9 +14,9 @@ standard_wip: 2
 ppe: [safety glasses, hearing protection]
 hazards: [stored air pressure, pinch point at fixture clamp]
 tools:
-  - {id: FX-610, name: test fixture}
-  - {id: GA-0901, name: pressure decay tester, gauge: true}
-  - {id: GA-0902, name: master leak standard, gauge: true}
+  - {id: FX-610, name: test fixture, image: img/tools/fx-610.svg}
+  - {id: GA-0901, name: pressure decay tester, gauge: true, image: img/tools/ga-0901.svg}
+  - {id: GA-0902, name: master leak standard, gauge: true, image: img/tools/ga-0902.svg}
 references: {pfmea: PF-140, control_plan: CP-140, drawing: EX-2001}
 steps:
   - n: 1
@@ -32,6 +32,7 @@ steps:
       gauge: GA-0902
       frequency: start of every shift
       reaction: Do not test product and call the lead and the quality engineer
+    gauges: [GA-0901]
   - n: 2
     id: S02
     what: Load the cartridge into the fixture
@@ -40,6 +41,9 @@ steps:
       - {text: "Keep fingers out of the clamp path", type: safety}
     why: A cartridge that is not seated gives a false leak and the clamp is a pinch point
     time_s: {manual: 8, auto: 0, walk: 2}
+    tools: [FX-610]
+    images:
+      - {src: img/sw-tst-010/s02-1.svg, caption: Cartridge on the locating pins with the vent port up}
   - n: 3
     id: S03
     what: Close the guard and start the test
@@ -48,6 +52,8 @@ steps:
       - {text: "Do not open the guard until the tester shows the result", type: safety}
     why: The fixture holds stored air pressure that can release parts if it fails
     time_s: {manual: 4, auto: 20, walk: 0}
+    images:
+      - {src: img/sw-tst-010/s03-1.svg, caption: Guard door closed and latched}
   - n: 4
     id: S04
     what: Read the result
@@ -61,6 +67,8 @@ steps:
       gauge: GA-0901
       frequency: every unit
       reaction: Red-tag the unit and place it in the reject bin and tell the lead after two consecutive rejects
+    images:
+      - {src: img/sw-tst-010/s04-1.svg, caption: Decay value on the tester screen}
   - n: 5
     id: S05
     what: Unload and tag

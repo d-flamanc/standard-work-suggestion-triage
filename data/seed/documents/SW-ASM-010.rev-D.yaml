@@ -14,11 +14,11 @@ standard_wip: 3
 ppe: [safety glasses, cut-resistant gloves]
 hazards: [pinch point at arbor press, stored spring force during compression, sharp edge on gland]
 tools:
-  - {id: FX-540, name: assembly fixture}
-  - {id: TL-052, name: arbor press}
-  - {id: TL-053, name: lubricant brush}
-  - {id: GA-0815, name: torque driver, gauge: true}
-references: {pfmea: PF-131, control_plan: CP-131, drawing: EX-2001}
+  - {id: FX-540, name: assembly fixture, image: img/tools/fx-540.svg}
+  - {id: TL-052, name: arbor press, image: img/tools/tl-052.svg}
+  - {id: TL-053, name: lubricant brush, image: img/tools/tl-053.svg}
+  - {id: GA-0815, name: torque driver, gauge: true, image: img/tools/ga-0815.svg}
+references: {pfmea: PF-131, control_plan: CP-131, drawing: EX-2001, bom: {EX-2001: B, EX-2002: A}}
 steps:
   - n: 1
     id: S01
@@ -28,6 +28,8 @@ steps:
       - {text: "Count the O-rings and set screws before starting", type: technique}
     why: A missing part found at test costs a full teardown
     time_s: {manual: 10, auto: 0, walk: 2}
+    images:
+      - {src: img/sw-asm-010/s01-1.svg, caption: Kit tray with every component}
   - n: 2
     id: S02
     what: Lubricate and fit the secondary seal
@@ -36,6 +38,9 @@ steps:
       - {text: "Roll the O-ring into the groove without twisting it", type: technique}
     why: Oil swells the O-ring and a twisted O-ring leaks
     time_s: {manual: 14, auto: 0, walk: 0}
+    tools: [TL-053]
+    images:
+      - {src: img/sw-asm-010/s02-1.svg, caption: Lubricant on the O-ring and groove}
   - n: 3
     id: S03
     what: Seat the ring in the gland
@@ -44,6 +49,10 @@ steps:
       - {text: "Keep hands clear of the press ram and use both two-hand controls", type: safety}
     why: A ring that is not fully seated leaks, and the ram is a pinch point
     time_s: {manual: 12, auto: 4, walk: 2}
+    tools: [FX-540, TL-052]
+    images:
+      - {src: img/sw-asm-010/s03-1.svg, caption: Ring touching the gland shoulder}
+      - {src: img/sw-asm-010/s03-2.svg, caption: Both hands on the two-hand controls}
   - n: 4
     id: S04
     what: Install the spring and retainer
@@ -52,6 +61,9 @@ steps:
       - {text: "Hold the retainer down while placing the clip because the spring can eject parts", type: safety}
     why: A spring that is not seated shifts load and wears the seal face unevenly
     time_s: {manual: 16, auto: 0, walk: 0}
+    tools: [FX-540]
+    images:
+      - {src: img/sw-asm-010/s04-1.svg, caption: Spring ends in the retainer pockets}
   - n: 5
     id: S05
     what: Tighten the set screws
@@ -65,6 +77,9 @@ steps:
       gauge: GA-0815
       frequency: every unit
       reaction: Stop, re-torque, replace the screw if torque does not hold, call lead
+    gauges: [GA-0815]
+    images:
+      - {src: img/sw-asm-010/s05-1.svg, caption: Star tightening sequence}
   - n: 6
     id: S06
     what: Fit setting clips and record the serial
@@ -73,6 +88,8 @@ steps:
       - {text: "Write the serial number on the traveler", type: technique}
     why: Loose clips let the seal move before it is installed and a missing serial loses traceability
     time_s: {manual: 14, auto: 0, walk: 4}
+    images:
+      - {src: img/sw-asm-010/s06-1.svg, caption: Setting clips fully engaged}
 history:
   - {rev: A, date: 2026-01-12, change: Initial release}
   - {rev: B, date: 2026-04-27, change: Added kit verification step, suggestion: SW-2026-0012}
@@ -88,6 +105,11 @@ translations:
     ppe:
       - lentes de seguridad
       - guantes resistentes a cortes
+    tools:
+      FX-540: dispositivo de ensamble
+      TL-052: prensa de árbol
+      TL-053: brocha para lubricante
+      GA-0815: desarmador de torque
     steps:
       - step: S01
         what: Verificar el kit
@@ -95,33 +117,46 @@ translations:
         key_points:
           - Todos los componentes de la lista del kit están presentes y sin daños
           - Cuente los O-rings y los tornillos de ajuste antes de comenzar
+        captions:
+          - Charola del kit con todos los componentes
       - step: S02
         what: Lubricar y colocar el sello secundario
         why: El aceite hincha el O-ring y un O-ring torcido tiene fugas
         key_points:
           - Solo lubricante de sello aprobado y nunca aceite
           - Ruede el O-ring dentro de la ranura sin torcerlo
+        captions:
+          - Lubricante en el O-ring y en la ranura
       - step: S03
         what: Asentar el anillo en el prensaestopas
         why: Un anillo que no queda asentado tiene fugas, y el émbolo es un punto de atrapamiento
         key_points:
           - Presione hasta que el anillo toque el hombro del prensaestopas
           - Mantenga las manos lejos del émbolo y use ambos controles de dos manos
+        captions:
+          - Anillo tocando el hombro del prensaestopas
+          - Ambas manos en los controles de dos manos
       - step: S04
         what: Instalar el resorte y el retén
         why: Un resorte mal asentado desplaza la carga y desgasta la cara del sello de forma desigual
         key_points:
           - Extremos del resorte asentados en los alojamientos del retén
           - Sujete el retén hacia abajo al colocar el clip porque el resorte puede expulsar piezas
+        captions:
+          - Extremos del resorte en los alojamientos del retén
       - step: S05
         what: Apretar los tornillos de ajuste
         why: Los tornillos con poco torque dejan que el sello se deslice en el eje y con exceso de torque agrietan la manga
         key_points:
           - Torque de 2.4 Nm en secuencia de estrella
           - Dos pasadas, primero ajuste ligero y luego el torque final
+        captions:
+          - Secuencia de apriete en estrella
       - step: S06
         what: Colocar los clips de ajuste y registrar el número de serie
         why: Los clips flojos dejan que el sello se mueva antes de instalarse y sin número de serie se pierde la trazabilidad
         key_points:
           - Clips de ajuste completamente enganchados en las ranuras del retén
           - Escriba el número de serie en la hoja viajera
+        captions:
+          - Clips de ajuste completamente enganchados

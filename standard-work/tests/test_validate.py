@@ -102,6 +102,81 @@ INTEGRITY_CASES = [
         lambda d: d["steps"][2]["check"].update(gauge="GA-9999"),
         "GA-9999 is not a gauge tool",
     ),
+    (
+        "step gauge listed under tools",
+        lambda d: d["steps"][0].update(tools=["GA-0457"]),
+        "GA-0457 is a gauge; list it under gauges",
+    ),
+    (
+        "step tool listed under gauges",
+        lambda d: d["steps"][2].update(gauges=["FX-221"]),
+        "FX-221 is not a gauge; list it under tools",
+    ),
+    (
+        "step tool that is not in the catalog",
+        lambda d: d["steps"][0].update(tools=["FX-999"]),
+        "FX-999 is not listed in tools",
+    ),
+    (
+        "step tool listed twice",
+        lambda d: d["steps"][0].update(tools=["FX-221", "FX-221"]),
+        "steps[S01].tools: entries must be unique",
+    ),
+    (
+        "same picture listed twice",
+        lambda d: d["steps"][2]["images"].append(dict(d["steps"][2]["images"][0])),
+        "the same picture is listed twice",
+    ),
+    (
+        "picture path that climbs out of the folder",
+        lambda d: d["steps"][2]["images"][0].update(src="../secret/a.jpg"),
+        "String should match pattern",
+    ),
+    (
+        "picture that is a web address",
+        lambda d: d["steps"][2]["images"][0].update(src="https://x.example/a.jpg"),
+        "String should match pattern",
+    ),
+    (
+        "picture with an absolute path",
+        lambda d: d["steps"][2]["images"][0].update(src="/etc/a.png"),
+        "String should match pattern",
+    ),
+    (
+        "picture that is not an image file",
+        lambda d: d["steps"][2]["images"][0].update(src="img/a.exe"),
+        "String should match pattern",
+    ),
+    (
+        "picture without a caption",
+        lambda d: d["steps"][2]["images"][0].update(caption=" "),
+        "String should have at least 1 character",
+    ),
+    (
+        "tool photo that climbs out of the folder",
+        lambda d: d["tools"][0].update(image="img/../a.jpg"),
+        "String should match pattern",
+    ),
+    (
+        "BOM pin for a part the document does not cover",
+        lambda d: d["references"]["bom"].update({"EX-9999": "A"}),
+        "references.bom: EX-9999 is not in part_numbers",
+    ),
+    (
+        "BOM pin with a lowercase revision",
+        lambda d: d["references"]["bom"].update({"EX-1001": "b"}),
+        "String should match pattern",
+    ),
+    (
+        "translated tool name for an unknown tool",
+        lambda d: d["translations"]["es"]["tools"].update({"FX-999": "x"}),
+        "tools: unknown tool FX-999",
+    ),
+    (
+        "translated captions of the wrong length",
+        lambda d: d["translations"]["es"]["steps"][1]["captions"].pop(),
+        "captions: expected 2 entries",
+    ),
     ("duplicate step ids", lambda d: d["steps"][1].update(id="S01"), "step ids must be unique"),
     ("no part numbers", lambda d: d.update(part_numbers=[]), "at least 1 item"),
     ("lowercase revision", lambda d: d.update(revision="c"), "String should match pattern"),
@@ -142,8 +217,17 @@ LINT_CASES = [
         lambda d: d["steps"][3].update(key_points=[]),
         "steps[S04]: no key points",
     ),
-    ("gauge no check uses", lambda d: None, "gauge GA-0460 is not used by any check"),
-    ("incomplete translation", lambda d: None, "steps not translated: S02, S03, S04"),
+    (
+        "tool no step uses",
+        lambda d: d["tools"].append({"id": "TL-099", "name": "brush"}),
+        "tools: tool TL-099 is not used by any step",
+    ),
+    (
+        "gauge no step uses",
+        lambda d: None,
+        "tools: gauge GA-0460 is not used by any step",
+    ),
+    ("incomplete translation", lambda d: None, "steps not translated: S02, S04"),
     ("steps not numbered from 1", lambda d: d["steps"][3].update(n=7), "not numbered 1..N"),
     (
         "revision missing from history",
@@ -186,9 +270,15 @@ def test_file_name_must_match_document_and_revision(tmp_path):
     assert "file name should be SW-LAP-010.rev-C.yaml" in validate_file(target).errors
 
 
-def test_missing_step_image_is_reported_when_assets_are_checked(tmp_path):
+def test_missing_pictures_and_tool_photos_are_reported_when_assets_are_checked(tmp_path):
     report = validate_file(SEED_DIR / "SW-LAP-010.rev-C.yaml", asset_root=tmp_path)
-    assert any("img/sw-lap-010-06.svg not found" in e for e in report.errors)
+    assert any("steps[S01].images[img/sw-lap-010/s01-1.svg]: not found" in e for e in report.errors)
+    assert any("tools[FX-221].image: img/tools/fx-221.svg not found" in e for e in report.errors)
+
+
+def test_checking_assets_passes_when_every_picture_is_present():
+    report = validate_file(SEED_DIR / "SW-LAP-010.rev-C.yaml", asset_root=SEED_DIR)
+    assert report.errors == []
 
 
 def test_non_mapping_and_unparseable_files_are_reported(tmp_path):

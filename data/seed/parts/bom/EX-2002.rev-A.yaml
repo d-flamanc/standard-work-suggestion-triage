@@ -1,0 +1,12 @@
+part_no: EX-2002
+revision: A
+effective: 2026-01-10
+lines:
+  - {component: EX-1001, qty: 1, uom: ea, operation: 60, note: rotating ring}
+  - {component: EX-1003, qty: 1, uom: ea, operation: 60, note: stationary ring}
+  - {component: EX-9201, qty: 2, uom: ea, operation: 60}
+  - {component: EX-9203, qty: 1, uom: ea, operation: 60}
+  - {component: EX-9301, qty: 1, uom: ml, operation: 60}
+  - {component: EX-9401, qty: 1, uom: ea, operation: 80}
+  - {component: EX-9402, qty: 1, uom: ea, operation: 80}
+  - {component: EX-9403, qty: 1, uom: ea, operation: 80, note: wraps the seal face}

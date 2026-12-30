@@ -72,9 +72,15 @@ class Rule:
 RULES: tuple[Rule, ...] = (
     Rule(
         "wording",
-        r"title|steps\[\]\.(what|why|image)",
+        r"title|steps\[\]\.(what|why)",
         MINOR,
-        "title; a step's what, why or image",
+        "title; a step's what or why",
+    ),
+    Rule(
+        "images",
+        r"steps\[\]\.images(\[\](\.(src|caption))?)?|tools\[\]\.image",
+        MINOR,
+        "a step's pictures or a tool's photo: adding, removing, reordering, replacing, captioning",
     ),
     Rule("translation", r"translations\[\](\..*)?", MINOR, "any translation"),
     Rule(
@@ -100,6 +106,19 @@ RULES: tuple[Rule, ...] = (
         worst=QUALITY,
     ),
     Rule(
+        "step-tools",
+        r"steps\[\]\.tools(\[\])?",
+        PROCESS,
+        "adding, removing or reordering the tools a step uses",
+    ),
+    Rule(
+        "step-gauges",
+        r"steps\[\]\.gauges\[\]",
+        QUALITY,
+        "adding or removing a gauge a step uses",
+    ),
+    Rule("step-gauge-order", r"steps\[\]\.gauges", PROCESS, "reordering the gauges a step uses"),
+    Rule(
         "key-point",
         r"steps\[\]\.key_points(\[\](\.(text|type|kc))?)?",
         None,
@@ -114,7 +133,12 @@ RULES: tuple[Rule, ...] = (
         QUALITY,
         "any check field",
     ),
-    Rule("references", r"references\.(pfmea|control_plan|drawing)", QUALITY, "references"),
+    Rule(
+        "references",
+        r"references\.(pfmea|control_plan|drawing|bom(\[\])?)",
+        QUALITY,
+        "references, including the BOM revision a document pins for each part",
+    ),
     Rule("part-numbers", r"part_numbers", QUALITY, "part_numbers"),
     Rule("hazards-ppe", r"hazards|ppe", SAFETY, "hazards, ppe"),
 )

@@ -5,13 +5,15 @@ two documents field by field and never looks at wording: whether a change is min
 decided later, from the path and the content on either side of it, by ``rules.py``.
 
 Path syntax: ``steps[S06].check.gauge``, ``steps[S06].key_points[1].text``, ``tools[GA-0457]``,
-``ppe``, ``references.control_plan``, ``translations[es].steps[S01].what``. A step is named by its
-id when both documents give every step an id, otherwise by its number ``n``.
+``steps[S06].gauges[GA-0457]``, ``steps[S06].images[img/flat.jpg].caption``, ``ppe``,
+``references.control_plan``, ``references.bom[EX-1001]``, ``translations[es].steps[S01].what``. A
+step is named by its id when both documents give every step an id, otherwise by its number ``n``.
+A step's pictures are named by their file, its tools and gauges by their ids.
 
 Whole steps. Adding or removing a step touches every field in it: the step path, each scalar, each
-key point (and its text, type and kc) and each check field. A removed step that had a check
-therefore touches ``steps[S03].check.*``, and a step with a safety key point touches a safety key
-point.
+key point (and its text, type and kc), each picture, tool and gauge, and each check field. A removed
+step that had a check therefore touches ``steps[S03].check.*``, and a step with a safety key point
+touches a safety key point.
 
 Key points. They are aligned with a sequence matcher over (text, type, kc), so inserting one does
 not make every later key point look changed. A changed key point is reported at its position in
@@ -29,7 +31,7 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 from typing import Any
 
-from .models import Check, Document, KeyPoint, Step, Tool, Translation
+from .models import Check, Document, Image, KeyPoint, Step, Tool, Translation
 
 ADDED = "added"
 REMOVED = "removed"
@@ -119,6 +121,13 @@ def _whole_key_point(out: list[Change], base: str, index: int, kp: KeyPoint, kin
     _put(out, f"{path}.kc", kind, kp.kc, tags)
 
 
+def _whole_image(out: list[Change], base: str, image: Image, kind: str) -> None:
+    path = f"{base}.images[{image.src}]"
+    _put(out, path, kind, image.model_dump(mode="json"))
+    _put(out, f"{path}.src", kind, image.src)
+    _put(out, f"{path}.caption", kind, image.caption)
+
+
 def _whole_step(out: list[Change], key: str, step: Step, kind: str) -> None:
     base = f"steps[{key}]"
     _put(out, base, kind, step.model_dump(mode="json", exclude_none=True))
@@ -127,14 +136,17 @@ def _whole_step(out: list[Change], key: str, step: Step, kind: str) -> None:
         _put(out, f"{base}.id", kind, step.id)
     _put(out, f"{base}.what", kind, step.what)
     _put(out, f"{base}.why", kind, step.why)
-    if step.image is not None:
-        _put(out, f"{base}.image", kind, step.image)
     for name in ("manual", "auto", "walk"):
         _put(out, f"{base}.time_s.{name}", kind, getattr(step.time_s, name))
     for i, kp in enumerate(step.key_points):
         _whole_key_point(out, base, i, kp, kind)
     if step.check is not None:
         _whole_check(out, base, step.check, kind)
+    for image in step.images:
+        _whole_image(out, base, image, kind)
+    for name in ("tools", "gauges"):
+        for tool_id in getattr(step, name):
+            _put(out, f"{base}.{name}[{tool_id}]", kind, tool_id)
 
 
 def _key_point_order(
@@ -208,6 +220,38 @@ def _check(out: list[Change], base: str, before: Check | None, after: Check | No
             _compare(out, f"{base}.check.{name}", getattr(before, name), getattr(after, name))
 
 
+def _images(out: list[Change], base: str, before: list[Image], after: list[Image]) -> None:
+    """Pictures are matched by file: a new file is a removal plus an addition."""
+    old = {i.src: i for i in before}
+    new = {i.src: i for i in after}
+    common_before = [k for k in old if k in new]
+    common_after = [k for k in new if k in old]
+    if common_before != common_after:
+        out.append(Change(f"{base}.images", REORDERED, common_before, common_after))
+    for src, image in old.items():
+        if src not in new:
+            _whole_image(out, base, image, REMOVED)
+    for src, image in new.items():
+        if src not in old:
+            _whole_image(out, base, image, ADDED)
+    for src in common_after:
+        _compare(out, f"{base}.images[{src}].caption", old[src].caption, new[src].caption)
+
+
+def _id_list(out: list[Change], base: str, name: str, before: list[str], after: list[str]) -> None:
+    """A step's tools or gauges: each id is added, removed or kept; a new order is one change."""
+    common_before = [k for k in before if k in after]
+    common_after = [k for k in after if k in before]
+    if common_before != common_after:
+        out.append(Change(f"{base}.{name}", REORDERED, common_before, common_after))
+    for tool_id in before:
+        if tool_id not in after:
+            _put(out, f"{base}.{name}[{tool_id}]", REMOVED, tool_id)
+    for tool_id in after:
+        if tool_id not in before:
+            _put(out, f"{base}.{name}[{tool_id}]", ADDED, tool_id)
+
+
 def _step_key(step: Step, by_id: bool) -> str:
     return step.id if by_id and step.id is not None else str(step.n)
 
@@ -236,13 +280,15 @@ def _steps(out: list[Change], base: Document, proposed: Document) -> None:
             _compare(out, f"{path}.id", old.id, new.id)
         _compare(out, f"{path}.what", old.what, new.what)
         _compare(out, f"{path}.why", old.why, new.why)
-        _compare(out, f"{path}.image", old.image, new.image)
         for name in ("manual", "auto", "walk"):
             _compare(
                 out, f"{path}.time_s.{name}", getattr(old.time_s, name), getattr(new.time_s, name)
             )
         _key_points(out, path, old.key_points, new.key_points)
         _check(out, path, old.check, new.check)
+        _images(out, path, old.images, new.images)
+        _id_list(out, path, "tools", old.tools, new.tools)
+        _id_list(out, path, "gauges", old.gauges, new.gauges)
 
 
 def _tools(out: list[Change], base: Document, proposed: Document) -> None:
@@ -258,17 +304,22 @@ def _tools(out: list[Change], base: Document, proposed: Document) -> None:
             _put(out, f"tools[{tool_id}]", REMOVED, tool.model_dump(mode="json"), tags)
             _put(out, f"tools[{tool_id}].name", REMOVED, tool.name, tags)
             _put(out, f"tools[{tool_id}].gauge", REMOVED, tool.gauge, tags)
+            if tool.image is not None:
+                _put(out, f"tools[{tool_id}].image", REMOVED, tool.image)
     for tool_id, tool in after.items():
         if tool_id not in before:
             tags = _tool_tags(tool)
             _put(out, f"tools[{tool_id}]", ADDED, tool.model_dump(mode="json"), tags)
             _put(out, f"tools[{tool_id}].name", ADDED, tool.name, tags)
             _put(out, f"tools[{tool_id}].gauge", ADDED, tool.gauge, tags)
+            if tool.image is not None:
+                _put(out, f"tools[{tool_id}].image", ADDED, tool.image)
     for tool_id in common_after:
         old, new = before[tool_id], after[tool_id]
         tags = _tool_tags(old, new)
         _compare(out, f"tools[{tool_id}].name", old.name, new.name, tags)
         _compare(out, f"tools[{tool_id}].gauge", old.gauge, new.gauge, tags)
+        _compare(out, f"tools[{tool_id}].image", old.image, new.image)
 
 
 def _translation_value(tr: Translation) -> dict[str, Any]:
@@ -289,6 +340,7 @@ def _translations(out: list[Change], base: Document, proposed: Document) -> None
         _compare(out, f"{path}.title", old.title, new.title)
         _compare(out, f"{path}.hazards", old.hazards, new.hazards)
         _compare(out, f"{path}.ppe", old.ppe, new.ppe)
+        _compare(out, f"{path}.tools", old.tools, new.tools)
         old_steps = {s.step: s for s in old.steps}
         new_steps = {s.step: s for s in new.steps}
         for key in sorted(set(old_steps) | set(new_steps)):
@@ -309,6 +361,19 @@ def _translations(out: list[Change], base: Document, proposed: Document) -> None
                 _compare(out, f"{step_path}.what", a.what, b.what)
                 _compare(out, f"{step_path}.why", a.why, b.why)
                 _compare(out, f"{step_path}.key_points", a.key_points, b.key_points)
+                _compare(out, f"{step_path}.captions", a.captions, b.captions)
+
+
+def _bom_pins(out: list[Change], before: dict[str, str], after: dict[str, str]) -> None:
+    """The BOM revision a document pins for each of its parts: one path per part."""
+    for part in before:
+        if part not in after:
+            _put(out, f"references.bom[{part}]", REMOVED, before[part])
+    for part in after:
+        if part not in before:
+            _put(out, f"references.bom[{part}]", ADDED, after[part])
+        else:
+            _compare(out, f"references.bom[{part}]", before[part], after[part])
 
 
 def diff(base: Document, proposed: Document) -> list[Change]:
@@ -329,6 +394,7 @@ def diff(base: Document, proposed: Document) -> list[Change]:
             getattr(base.references, name),
             getattr(proposed.references, name),
         )
+    _bom_pins(out, base.references.bom, proposed.references.bom)
     _tools(out, base, proposed)
     _steps(out, base, proposed)
     _translations(out, base, proposed)

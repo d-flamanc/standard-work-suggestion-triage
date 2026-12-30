@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" font-family="Arial, Helvetica, sans-serif">
+<rect width="240" height="160" fill="#f7f9fc"/>
+<circle cx="120" cy="78" r="46" fill="#e8f1fb" stroke="#2b2f3a" stroke-width="2"/><path d="M80 66 Q120 50 160 66" fill="none" stroke="#d9731a" stroke-width="3"/><path d="M80 82 Q120 66 160 82" fill="none" stroke="#d9731a" stroke-width="3"/><path d="M80 98 Q120 82 160 98" fill="none" stroke="#d9731a" stroke-width="3"/><text x="120" y="140" font-size="9" fill="#d9731a" text-anchor="middle">2 bands or fewer = pass</text>
+<text x="6" y="154" font-size="8" fill="#7a8394">SW-LAP-010 step 6: placeholder picture</text>
+</svg>

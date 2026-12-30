@@ -14,10 +14,10 @@ standard_wip: 3
 ppe: [safety glasses, hearing protection]
 hazards: [rotating chuck and spindle, hot chips, coolant mist]
 tools:
-  - {id: FX-310, name: soft jaw set}
-  - {id: TL-018, name: chip brush}
-  - {id: GA-0612, name: bore gauge, gauge: true}
-references: {pfmea: PF-102, control_plan: CP-102, drawing: EX-1003}
+  - {id: FX-310, name: soft jaw set, image: img/tools/fx-310.svg}
+  - {id: TL-018, name: chip brush, image: img/tools/tl-018.svg}
+  - {id: GA-0612, name: bore gauge, gauge: true, image: img/tools/ga-0612.svg}
+references: {pfmea: PF-102, control_plan: CP-102, drawing: EX-1003, bom: {EX-1001: B, EX-1002: A, EX-1003: A}}
 steps:
   - n: 1
     id: S01
@@ -36,6 +36,9 @@ steps:
       - {text: "Keep elbows below shoulder height when reaching into the machine", type: ergonomic}
     why: A blank that is not seated cuts oversize and can come loose
     time_s: {manual: 10, auto: 0, walk: 2}
+    tools: [FX-310]
+    images:
+      - {src: img/sw-trn-010/s02-1.svg, caption: Blank seated against the jaw stop}
   - n: 3
     id: S03
     what: Close the door and start the cycle
@@ -44,6 +47,8 @@ steps:
       - {text: "Watch the first cut through the window", type: technique}
     why: The door interlock protects from flying chips and the first cut shows a bad offset
     time_s: {manual: 4, auto: 68, walk: 0}
+    images:
+      - {src: img/sw-trn-010/s03-1.svg, caption: Door closed and latched}
   - n: 4
     id: S04
     what: Unload and clear chips
@@ -52,6 +57,9 @@ steps:
       - {text: "Use the chip brush, not compressed air", type: technique}
     why: Chips left in the soft jaws mark the next blank
     time_s: {manual: 12, auto: 0, walk: 3}
+    tools: [TL-018]
+    images:
+      - {src: img/sw-trn-010/s04-1.svg, caption: Chip brush on the jaws}
   - n: 5
     id: S05
     what: Measure the bore
@@ -65,6 +73,8 @@ steps:
       gauge: GA-0612
       frequency: every 10th ring
       reaction: Stop, check offsets, quarantine the last 10 rings, call lead
+    images:
+      - {src: img/sw-trn-010/s05-1.svg, caption: Bore gauge zeroed on the setting master}
   - n: 6
     id: S06
     what: Place in the tote and tag

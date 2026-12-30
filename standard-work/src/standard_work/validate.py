@@ -21,6 +21,7 @@ import yaml
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
+from .bom import PartsLibrary, document_problems
 from .metrics import takt_check
 from .models import Document, KeyPointType, Status, revision_index
 from .schema import json_schema
@@ -68,10 +69,11 @@ def lint(doc: Document) -> list[str]:
     check = takt_check(doc)
     if check.exceeds:
         out.append(f"operator cycle time {check.cycle_time_s:g} s exceeds takt {check.takt_s:g} s")
-    used_gauges = {s.check.gauge for s in doc.steps if s.check and s.check.gauge}
+    used_tools = {t for s in doc.steps for t in (*s.tools, *s.all_gauges)}
     for tool in doc.tools:
-        if tool.gauge and tool.id not in used_gauges:
-            out.append(f"tools: gauge {tool.id} is not used by any check")
+        if tool.id not in used_tools:
+            kind = "gauge" if tool.gauge else "tool"
+            out.append(f"tools: {kind} {tool.id} is not used by any step")
     for step in doc.steps:
         if not step.key_points:
             out.append(f"steps[{step.key}]: no key points")
@@ -126,12 +128,20 @@ def validate_file(path: str | Path, asset_root: Path | None = None) -> Report:
     if path.name != expected:
         report.errors.append(f"file name should be {expected}")
     if asset_root is not None:
-        for step in doc.steps:
-            if step.image and not (asset_root / step.image).is_file():
-                report.errors.append(
-                    f"steps[{step.key}].image: {step.image} not found under {asset_root}"
-                )
+        report.errors.extend(_missing_assets(doc, asset_root))
     return report
+
+
+def _missing_assets(doc: Document, asset_root: Path) -> list[str]:
+    out: list[str] = []
+    for step in doc.steps:
+        for image in step.images:
+            if not (asset_root / image.src).is_file():
+                out.append(f"steps[{step.key}].images[{image.src}]: not found under {asset_root}")
+    for tool in doc.tools:
+        if tool.image and not (asset_root / tool.image).is_file():
+            out.append(f"tools[{tool.id}].image: {tool.image} not found under {asset_root}")
+    return out
 
 
 def expand_paths(paths: list[str | Path]) -> list[Path]:
@@ -142,8 +152,19 @@ def expand_paths(paths: list[str | Path]) -> list[Path]:
     return files
 
 
-def validate_paths(paths: list[str | Path], asset_root: Path | None = None) -> list[Report]:
-    """Validate files and directories, then apply the cross-file rules."""
+def validate_parts(root: str | Path | None = None) -> tuple[PartsLibrary, list[Report]]:
+    """Validate the part master and every BOM file under a parts directory."""
+    library, problems = PartsLibrary.load(root)
+    return library, [Report(p.source, errors=list(p.errors)) for p in problems]
+
+
+def validate_paths(
+    paths: list[str | Path], asset_root: Path | None = None, parts: PartsLibrary | None = None
+) -> list[Report]:
+    """Validate files and directories, then apply the cross-file rules.
+
+    With a parts library, each document is also checked against the part master and the BOMs.
+    """
     reports = [validate_file(f, asset_root) for f in expand_paths(paths)]
     seen: dict[tuple[str, str], Report] = {}
     released: dict[str, list[Report]] = {}
@@ -157,6 +178,10 @@ def validate_paths(paths: list[str | Path], asset_root: Path | None = None) -> l
         seen[key] = rep
         if doc.status == Status.RELEASED:
             released.setdefault(doc.doc_id, []).append(rep)
+        if parts is not None:
+            errors, warnings = document_problems(doc, parts)
+            rep.errors.extend(errors)
+            rep.warnings.extend(warnings)
     for doc_id, group in released.items():
         if len(group) > 1:
             for rep in group:
