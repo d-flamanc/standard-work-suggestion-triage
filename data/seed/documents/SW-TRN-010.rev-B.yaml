@@ -17,7 +17,7 @@ tools:
   - {id: FX-310, name: soft jaw set, image: img/tools/fx-310.svg}
   - {id: TL-018, name: chip brush, image: img/tools/tl-018.svg}
   - {id: GA-0612, name: bore gauge, gauge: true, image: img/tools/ga-0612.svg}
-references: {pfmea: PF-102, control_plan: CP-102, drawing: EX-1003, bom: {EX-1001: B, EX-1002: A, EX-1003: A}}
+references: {pfmea: PF-102, control_plan: CP-102, drawing: EX-1003, bom: BM-102}
 steps:
   - n: 1
     id: S01

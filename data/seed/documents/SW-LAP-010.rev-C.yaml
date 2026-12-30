@@ -20,7 +20,7 @@ tools:
   - {id: TL-033, name: inspection lamp, image: img/tools/tl-033.svg}
   - {id: GA-0457, name: optical flat, gauge: true, image: img/tools/ga-0457.svg}
   - {id: GA-0459, name: visual limit sample, gauge: true, image: img/tools/ga-0459.svg}
-references: {pfmea: PF-118, control_plan: CP-118, drawing: EX-1001, bom: {EX-1001: B, EX-1002: A}}
+references: {pfmea: PF-118, control_plan: CP-118, drawing: EX-1001, bom: BM-118}
 steps:
   - n: 1
     id: S01

@@ -58,11 +58,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --locked
-      - name: Validate documents, pictures and the parts data, with warnings as failures
+      - name: Validate documents and pictures, with warnings as failures
         run: >
           uv run sw validate ../data/seed/documents
           --check-assets ../data/seed/documents
-          --parts ../data/seed/parts
           --strict
       - name: Check that the placeholder pictures match their generator
         run: uv run python scripts/make_seed_images.py --check
@@ -72,10 +71,6 @@ jobs:
             echo "invalid examples were accepted" >&2
             exit 1
           fi
-      - name: Materials and where-used from the parts data
-        run: |
-          uv run sw bom SW-ASM-010
-          uv run sw where-used EX-1001
       - name: Render every document in every language, Markdown and HTML
         run: |
           uv run sw render ../data/seed/documents --format both --lang all --out ../rendered

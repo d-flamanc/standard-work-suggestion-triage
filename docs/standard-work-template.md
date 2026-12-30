@@ -31,7 +31,7 @@ references:
   pfmea: PF-118
   control_plan: CP-118
   drawing: EX-1001
-  bom: {EX-1001: B, EX-1002: A}              # BOM revision this document was written against
+  bom: BM-118                                # link to the controlled bill of materials
 steps:
   - n: 6
     id: S06
@@ -74,7 +74,7 @@ captions in flow mappings: a comma inside an unquoted scalar ends the value.
 | `takt_s`, `standard_wip` | number, integer | Takt (greater than zero) and standard work in process. |
 | `ppe`, `hazards` | lists of text | Unique entries. |
 | `tools` | list | The document's catalog of tools, fixtures and gauges: `id` (`FX-221`), `name`, `gauge: true` for measuring equipment, and an optional photo `image`. Ids are unique. Steps refer to catalog entries by id. |
-| `references` | mapping | `pfmea`, `control_plan`, `drawing`, and `bom`: the BOM revision pinned for each part number (see [Parts and bills of material](#parts-and-bills-of-material)). |
+| `references` | mapping | `pfmea`, `control_plan`, `drawing` and `bom`: the IDs of the controlled documents this one links to. The bill of materials is linked, not listed (see [Bill of materials](#bill-of-materials)). |
 | `steps` | list, at least one | See below. |
 | `history` | list | One entry per revision: `rev`, `date`, `change`, and the `suggestion` ID that caused it. |
 | `translations` | mapping by language | See below. |
@@ -117,42 +117,15 @@ same photo. A step's `images` are separate: pictures of the work itself, each wi
   uses are `process`; adding or removing a gauge in a step is `quality_critical`. See
   [change-control-policy.md](change-control-policy.md).
 
-### Parts and bills of material
+### Bill of materials
 
-A document names the parts it covers (`part_numbers`) and **pins the BOM revision** it was written
-against (`references.bom`, one revision per part). What those parts are made of is not typed into
-the document. It lives beside the documents as reference data, and everything else is derived:
+A document names the parts it covers (`part_numbers`) and links to the bill of materials for them
+with `references.bom`, the ID of the controlled BOM document (`BM-118`), the same way it links the
+PFMEA and the control plan. A sheet cannot list every part and component, so it does not try: the
+BOM is owned and controlled elsewhere, and the sheet carries the link and nothing else. This system
+holds no parts or BOM data.
 
-```text
-data/seed/parts/
-  parts.yaml                  part master: part_no, description, make | buy, unit of measure
-  bom/EX-2001.rev-A.yaml      one revision of a single-level bill of material
-  bom/EX-2001.rev-B.yaml
-```
-
-Each BOM line is `component`, `qty`, `uom`, the `operation` that consumes it, and an optional
-`note`. Because every line carries its operation, the "materials at operation 40" table on a sheet
-is a filter of the BOM, not a second copy.
-
-```bash
-uv run sw bom SW-ASM-010          # the materials at the document's operation, from its pinned BOM
-uv run sw where-used EX-1001      # documents for a part, and the parents that consume it
-uv run sw validate ../data/seed/documents --parts ../data/seed/parts
-```
-
-The validator links the two sides:
-
-- Every part number on a document must be in the part master. A part with BOM lines at the
-  document's operation must have its BOM revision pinned, and the pin must exist.
-- A pin behind the current BOM revision is a **warning** on a live document (not on an obsolete
-  one). A pin whose revision has no lines at the document's operation is also a warning.
-- BOM files must validate: no component equal to its parent, no component listed twice for one
-  operation, positive quantities, every part in the master, the file named
-  `<part>.rev-<revision>.yaml`, and no cycle among the current revisions.
-
-Changing a BOM pin is a `quality_critical` change to the document. Changing the BOM itself is not
-document change control; it is engineering's reference data, and the stale-pin warning is how a
-document learns that it needs a new revision.
+Changing the link is a `quality_critical` change, like any other change to `references`.
 
 **Step identity.** The diff in the next stage compares revisions by step identity. That is the step
 `id` when the document has ids, otherwise the number `n`. With ids, renumbering or reordering steps
@@ -190,8 +163,7 @@ field, so a partial translation still prints.
 
 ```bash
 cd standard-work
-uv run sw validate ../data/seed/documents --check-assets ../data/seed/documents \
-  --parts ../data/seed/parts --strict
+uv run sw validate ../data/seed/documents --check-assets ../data/seed/documents --strict
 ```
 
 Validation runs three layers and reports all of them:
@@ -199,27 +171,25 @@ Validation runs three layers and reports all of them:
 1. **Models.** Types, patterns and the cross-field rules in `Document.integrity_problems`:
    all-or-none and unique step ids, increasing step numbers, unique tool ids, `check.gauge` must name
    a tool with `gauge: true`, each step's `tools`, `gauges` and pictures unique and present in the
-   catalog under the right list, every `references.bom` key in `part_numbers`, unique `ppe`,
+   catalog under the right list, unique `ppe`,
    `hazards` and `part_numbers`, `effective` required for released and obsolete revisions, history
    revisions unique and not later than the document, and the translation rules above.
 2. **JSON Schema.** The published schema must accept what the models accept. A failure here means
    the committed schema is stale and is reported as `schema drift`.
 3. **Cross-file rules** over a directory: the file is named `<doc_id>.rev-<revision>.yaml`, each
-   revision appears once, a document has at most one released revision, with `--check-assets` each
-   step picture and tool photo exists, and with `--parts` the document links to the parts data as
-   described above.
+   revision appears once, a document has at most one released revision, and with `--check-assets`
+   each step picture and tool photo exists.
 
 Errors fail a document. Warnings are advice and fail only with `--strict`: operator cycle time over
 takt, steps not numbered 1..N, a step with no key points or zero time, `kc` on a technique or
-ergonomic key point, a tool or gauge no step uses, a translation that does not cover every step, a
-released revision with no history entry, and a stale BOM pin. The seed documents validate with no
-warnings.
+ergonomic key point, a tool or gauge no step uses, a translation that does not cover every step, and a
+released revision with no history entry. The seed documents validate with no warnings.
 
 `sw validate` exits 0 when every file is valid and 1 otherwise, so CI can gate on it.
 
 ### Invalid examples
 
-`standard-work/examples/invalid/` holds fifteen documents, each broken in one way. The first line of
+`standard-work/examples/invalid/` holds fourteen documents, each broken in one way. The first line of
 each file is `# expect: <message>`, the error the validator must report. A test runs all of them, so
 a rule cannot be removed without a failing test.
 
@@ -232,7 +202,6 @@ a rule cannot be removed without a failing test.
 | `check-gauge-not-a-gauge` | a check that names a tool that is not a gauge |
 | `step-gauge-listed-as-tool` | a gauge listed under a step's `tools` |
 | `picture-path-escapes-folder` | a picture path that climbs out with `..` |
-| `bom-pin-for-uncovered-part` | a BOM pin for a part the document does not cover |
 | `released-without-effective-date` | released with no effective date |
 | `steps-out-of-order` | step numbers that do not increase |
 | `mixed-step-ids` | some steps with ids and some without |
@@ -249,20 +218,23 @@ uv run sw render ../data/seed/documents/SW-LAP-010.rev-C.yaml --format html > sh
 uv run sw render ../data/seed/documents --format both --lang all --out rendered
 ```
 
-The renderer turns a document into a printable standard work sheet in a classic job-instruction
-layout: header block, PPE and hazards, a **tools and gauges catalog with photos** (each entry shows
-the steps that use it), a **materials table** for the document's operation, then the step table.
-Each step row has the important step with its tools and gauges (small photo chips, gauges marked
-`check` when they are the check's gauge) and its built-in-quality check under the step name, then the
-key points (marked by type, and `KC` for key characteristics), the reason, the time, and a
-**pictures column** on the right with every picture and its caption. After the table come references
-(including the pinned BOM revisions), the revision history and, in HTML, a sign-off block. A tool
-without a photo shows a neutral placeholder.
+The renderer turns a document into a printable standard work sheet in the classic job-instruction
+layout: a header block, a banner with the hazards, PPE and the document's tools and gauges, then the
+step table, with the columns
 
-The materials table is shown only when the document pins BOM revisions and the parts data is found:
-`--parts DIR` (default `SW_PARTS_DIR`, else `data/seed/parts`); `--no-parts` leaves it out. It uses
-fixed Jinja2 templates and never calls a model. HTML is autoescaped; Markdown table cells escape `|`
-and newlines. `--image-base` prefixes picture URLs in both formats; a missing trailing slash is added.
+| # | Important step | Key points | Reason | Time | Tools / gauges | Quality check |
+|---|---|---|---|---|---|---|
+
+A step's **pictures sit inside its Important step cell**, as small captioned thumbnails under the
+step text; there is no picture section above the steps. The **Tools / gauges column** lists the tools
+and the gauges the step uses, each with its photo, gauges highlighted and marked `check` when they
+are the check's gauge. Key points are marked by type, and `KC` for key characteristics. After the
+table come the references (PFMEA, control plan, drawing and the bill-of-materials link), the revision
+history and, in HTML, a sign-off block. A tool without a photo shows a neutral placeholder.
+
+The templates are fixed Jinja2 and never call a model. HTML is autoescaped; Markdown table cells
+escape `|` and newlines. `--image-base` prefixes picture URLs in both formats; a missing trailing
+slash is added.
 
 ## Seed documents
 
@@ -271,7 +243,7 @@ Everything in them is invented for this project: the plant is "Example Plant", p
 `EX-` numbers, and the steps describe generic seal-ring operations. The pictures and tool photos
 under `data/seed/documents/img/` are simple placeholder drawings, written by
 `standard-work/scripts/make_seed_images.py` (`--check` fails if one is missing or stale, and CI runs
-it), so the repository carries no photographs. The parts data is in `data/seed/parts/`.
+it), so the repository carries no photographs.
 
 | Document | Area | Revisions |
 |---|---|---|

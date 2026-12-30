@@ -17,7 +17,7 @@ tools:
   - {id: FX-810, name: pack bench jig, image: img/tools/fx-810.svg}
   - {id: TL-071, name: tape dispenser, image: img/tools/tl-071.svg}
   - {id: GA-1101, name: barcode verifier, gauge: true, image: img/tools/ga-1101.svg}
-references: {pfmea: PF-160, control_plan: CP-160, drawing: EX-2001, bom: {EX-2001: B, EX-2002: A, EX-3001: A}}
+references: {pfmea: PF-160, control_plan: CP-160, drawing: EX-2001, bom: BM-160}
 steps:
   - n: 1
     id: S01

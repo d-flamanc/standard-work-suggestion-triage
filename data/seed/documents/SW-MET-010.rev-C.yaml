@@ -18,7 +18,7 @@ tools:
   - {id: TL-060, name: lint-free wipes, image: img/tools/tl-060.svg}
   - {id: GA-1005, name: coordinate measuring machine, gauge: true, image: img/tools/ga-1005.svg}
   - {id: GA-1006, name: master sphere, gauge: true, image: img/tools/ga-1006.svg}
-references: {pfmea: PF-150, control_plan: CP-150, drawing: EX-1001}
+references: {pfmea: PF-150, control_plan: CP-150, drawing: EX-1001, bom: BM-150}
 steps:
   - n: 1
     id: S01

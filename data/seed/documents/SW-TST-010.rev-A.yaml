@@ -17,7 +17,7 @@ tools:
   - {id: FX-610, name: test fixture, image: img/tools/fx-610.svg}
   - {id: GA-0901, name: pressure decay tester, gauge: true, image: img/tools/ga-0901.svg}
   - {id: GA-0902, name: master leak standard, gauge: true, image: img/tools/ga-0902.svg}
-references: {pfmea: PF-140, control_plan: CP-140, drawing: EX-2001}
+references: {pfmea: PF-140, control_plan: CP-140, drawing: EX-2001, bom: BM-140}
 steps:
   - n: 1
     id: S01

@@ -18,7 +18,7 @@ tools:
   - {id: TL-052, name: arbor press, image: img/tools/tl-052.svg}
   - {id: TL-053, name: lubricant brush, image: img/tools/tl-053.svg}
   - {id: GA-0815, name: torque driver, gauge: true, image: img/tools/ga-0815.svg}
-references: {pfmea: PF-131, control_plan: CP-131, drawing: EX-2001, bom: {EX-2001: B, EX-2002: A}}
+references: {pfmea: PF-131, control_plan: CP-131, drawing: EX-2001, bom: BM-131}
 steps:
   - n: 1
     id: S01

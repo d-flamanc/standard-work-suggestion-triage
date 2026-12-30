@@ -17,7 +17,7 @@ tools:
   - {id: FX-420, name: furnace basket, image: img/tools/fx-420.svg}
   - {id: TL-044, name: basket lifter, image: img/tools/tl-044.svg}
   - {id: GA-0702, name: survey thermocouple, gauge: true, image: img/tools/ga-0702.svg}
-references: {pfmea: PF-110, control_plan: CP-110, drawing: EX-1003, bom: {EX-1002: A, EX-1003: A}}
+references: {pfmea: PF-110, control_plan: CP-110, drawing: EX-1003, bom: BM-110}
 steps:
   - n: 1
     id: S01

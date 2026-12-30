@@ -158,16 +158,6 @@ INTEGRITY_CASES = [
         "String should match pattern",
     ),
     (
-        "BOM pin for a part the document does not cover",
-        lambda d: d["references"]["bom"].update({"EX-9999": "A"}),
-        "references.bom: EX-9999 is not in part_numbers",
-    ),
-    (
-        "BOM pin with a lowercase revision",
-        lambda d: d["references"]["bom"].update({"EX-1001": "b"}),
-        "String should match pattern",
-    ),
-    (
         "translated tool name for an unknown tool",
         lambda d: d["translations"]["es"]["tools"].update({"FX-999": "x"}),
         "tools: unknown tool FX-999",

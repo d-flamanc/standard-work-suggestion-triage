@@ -135,9 +135,9 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         "references",
-        r"references\.(pfmea|control_plan|drawing|bom(\[\])?)",
+        r"references\.(pfmea|control_plan|drawing|bom)",
         QUALITY,
-        "references, including the BOM revision a document pins for each part",
+        "references (PFMEA, control plan, drawing, bill of materials)",
     ),
     Rule("part-numbers", r"part_numbers", QUALITY, "part_numbers"),
     Rule("hazards-ppe", r"hazards|ppe", SAFETY, "hazards, ppe"),

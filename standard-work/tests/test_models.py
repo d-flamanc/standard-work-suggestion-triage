@@ -31,7 +31,7 @@ hazards: [pinch point at lap plate, slurry splash]
 tools:
   - {id: FX-221, name: ring carrier, image: img/tools/fx-221.jpg}
   - {id: GA-0457, name: optical flat, gauge: true, image: img/tools/ga-0457.jpg}
-references: {pfmea: PF-118, control_plan: CP-118, drawing: EX-1001, bom: {EX-1001: B}}
+references: {pfmea: PF-118, control_plan: CP-118, drawing: EX-1001, bom: BM-118}
 steps:
   - n: 6
     what: Check flatness
@@ -63,7 +63,7 @@ history:
     ]
     assert doc.steps[0].tools == ["FX-221"]
     assert doc.steps[0].all_gauges == ["GA-0457"]
-    assert doc.references.bom == {"EX-1001": "B"}
+    assert doc.references.bom == "BM-118"
 
 
 def test_a_check_gauge_counts_as_a_step_gauge_even_when_not_listed():

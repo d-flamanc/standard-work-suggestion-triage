@@ -35,23 +35,18 @@
   .tag-kc { background: #1565c0; color: #fff; border-color: #1565c0; }
   .tag-technique, .tag-ergonomic { background: #f0f0f0; }
   .over { color: #c62828; font-weight: 700; }
-  .lbl { display: block; margin-top: 5px; font-size: 10px; text-transform: uppercase; letter-spacing: .03em; color: #444; }
-  .chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #555; border-radius: 10px; padding: 0 7px 0 2px; margin: 1px 3px 1px 0; font-size: 11px; background: #f4f4f4; }
+  .lbl { display: block; margin-top: 4px; font-size: 10px; text-transform: uppercase; letter-spacing: .03em; color: #444; }
+  .lbl:first-child { margin-top: 0; }
+  .chip { display: flex; align-items: center; gap: 5px; border: 1px solid #555; border-radius: 10px; padding: 1px 7px 1px 2px; margin: 2px 0; font-size: 11px; background: #f4f4f4; }
   .chip.gauge { background: #fff3c4; border-color: #a77b00; }
   .chip small { color: #555; }
-  .chip img.thumb, .chip .nophoto { width: 26px; height: 26px; border-radius: 9px; object-fit: cover; background: #fff; border: 0; }
+  .chip img.thumb, .chip .nophoto { flex: none; width: 30px; height: 30px; border-radius: 8px; object-fit: contain; background: #fff; }
   .chip .nophoto { display: inline-block; }
-  .catalog { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-  .catalog figure { margin: 0; width: 118px; border: 1px solid #777; padding: 4px; text-align: center; font-size: 11px; background: #fafafa; }
-  .catalog figure.gauge { background: #fff3c4; border-color: #a77b00; }
-  .catalog img, .catalog .nophoto { display: block; width: 108px; height: 80px; object-fit: contain; margin: 0 auto 3px; background: #fff; border: 1px solid #ccc; }
-  .catalog .nophoto { line-height: 80px; color: #888; font-size: 10px; }
-  .catalog b { display: block; }
-  .catalog .used { display: block; margin-top: 2px; color: #555; font-size: 10px; }
-  td.pics { width: 190px; }
-  td.pics figure { margin: 0 0 6px; }
-  td.pics img { display: block; width: 180px; height: auto; border: 1px solid #888; background: #f7f9fc; }
-  td.pics figcaption { font-size: 11px; color: #333; }
+  .pics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+  .pics figure { margin: 0; width: 96px; }
+  .pics img { display: block; width: 96px; height: auto; border: 1px solid #888; background: #f7f9fc; }
+  .pics figcaption { font-size: 10px; line-height: 1.2; color: #333; margin-top: 1px; }
+  .steps td.tools { min-width: 130px; }
   tr { break-inside: avoid; }
   @media print { body { padding: 0; } }
 </style>
@@ -84,57 +79,32 @@
     <h2>{{ s.labels.ppe }}</h2>
     {% if s.ppe %}<ul>{% for p in s.ppe %}<li>{{ p }}</li>{% endfor %}</ul>{% else %}{{ s.labels.none }}{% endif %}
   </div>
+  {% if s.tools %}
+  <div>
+    <h2>{{ s.labels.tools }}</h2>
+    <ul>{% for t in s.tools %}<li>{{ t.id }} {{ t.name }}{% if t.gauge %} ({{ s.labels.gauge | lower }}){% endif %}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
 </div>
 
-{% if s.tools %}
-<h2>{{ s.labels.tools }}</h2>
-<div class="catalog">
-  {% for t in s.tools %}
-  <figure{% if t.gauge %} class="gauge"{% endif %}>
-    {% if t.image %}<img src="{{ image_base }}{{ t.image }}" alt="{{ t.id }} {{ t.name }}">{% else %}<span class="nophoto">{{ s.labels.no_photo }}</span>{% endif %}
-    <b>{{ t.id }}</b>{{ t.name }}{% if t.gauge %} ({{ s.labels.gauge | lower }}){% endif %}
-    {% if t.used_in %}<span class="used">{{ s.labels.used_in }}: {{ t.used_in | join(", ") }}</span>{% endif %}
-  </figure>
-  {% endfor %}
-</div>
-{% endif %}
-
-{% if s.materials %}
-<h2>{{ s.labels.materials }} {{ s.operation }}</h2>
-<table>
-  <thead><tr><th>{{ s.labels.part }}</th><th>{{ s.labels.bom_rev }}</th><th>{{ s.labels.component }}</th><th>{{ s.labels.description }}</th><th>{{ s.labels.qty }}</th><th>{{ s.labels.uom }}</th><th>{{ s.labels.note }}</th></tr></thead>
-  <tbody>
-  {% for m in s.materials %}{% for line in m.lines %}
-    <tr>
-      {% if loop.first %}<td rowspan="{{ m.lines | length }}"><strong>{{ m.part_no }}</strong><br>{{ m.description }}</td><td rowspan="{{ m.lines | length }}">{{ m.bom_revision }}</td>{% endif %}
-      <td>{{ line.component }}</td><td>{{ line.description }}</td><td>{{ "%g" | format(line.qty) }}</td><td>{{ line.uom }}</td><td>{{ line.note or "" }}</td>
-    </tr>
-  {% endfor %}{% endfor %}
-  </tbody>
-</table>
-{% endif %}
-
-<h2>{{ s.labels.steps }}</h2>
 <table class="steps">
   <thead>
     <tr>
       <th>#</th><th>{{ s.labels.important_step }}</th><th>{{ s.labels.key_points }}</th><th>{{ s.labels.reason }}</th>
-      <th>{{ s.labels.time }}<br>{{ s.labels.manual }} / {{ s.labels.auto }} / {{ s.labels.walk }}</th><th>{{ s.labels.pictures }}</th>
+      <th>{{ s.labels.time }}<br>{{ s.labels.manual }} / {{ s.labels.auto }} / {{ s.labels.walk }}</th><th>{{ s.labels.tools_gauges }}</th><th>{{ s.labels.check }}</th>
     </tr>
   </thead>
   <tbody>
   {% for step in s.steps %}
     <tr>
       <td class="n">{{ step.n }}</td>
-      <td>{{ step.what }}
-        {% if step.tools %}<span class="lbl">{{ s.labels.tool_list }}</span>{% for t in step.tools %}<span class="chip">{% if t.image %}<img class="thumb" src="{{ image_base }}{{ t.image }}" alt="">{% else %}<span class="nophoto"></span>{% endif %}<span>{{ t.id }} <small>{{ t.name }}</small></span></span>{% endfor %}{% endif %}
-        {% if step.gauges %}<span class="lbl">{{ s.labels.gauge_list }}</span>{% for g in step.gauges %}<span class="chip gauge">{% if g.image %}<img class="thumb" src="{{ image_base }}{{ g.image }}" alt="">{% else %}<span class="nophoto"></span>{% endif %}<span>{{ g.id }} <small>{{ g.name }}{% if g.check %} &middot; {{ s.labels.check_marker }}{% endif %}</small></span></span>{% endfor %}{% endif %}
-        {% if step.check %}<span class="lbl">{{ s.labels.check }}</span><strong>{{ step.check.characteristic }}</strong>{% if step.check.gauge %} ({{ step.check.gauge }}){% endif %}; {{ step.check.frequency }}<br><strong>{{ s.labels.reaction }}:</strong> {{ step.check.reaction }}{% endif %}
-      </td>
+      <td>{{ step.what }}{% if step.images %}
+        <div class="pics">{% for img in step.images %}<figure><img src="{{ image_base }}{{ img.src }}" alt="{{ img.caption }}"><figcaption>{{ img.caption }}</figcaption></figure>{% endfor %}</div>{% endif %}</td>
       <td>{% for kp in step.key_points %}<p class="kp"><span class="tag tag-{{ kp.type }}">{{ kp.type_label }}</span>{% if kp.kc %} <span class="tag tag-kc">KC</span>{% endif %} {{ kp.text }}</p>{% endfor %}</td>
       <td>{{ step.why }}</td>
       <td class="time">{{ "%g" | format(step.time.manual) }} / {{ "%g" | format(step.time.auto) }} / {{ "%g" | format(step.time.walk) }}</td>
-      <td class="pics">{% for img in step.images %}<figure><img src="{{ image_base }}{{ img.src }}" alt="{{ img.caption }}"><figcaption>{{ img.caption }}</figcaption></figure>{% else %}-{% endfor %}</td>
+      <td class="tools">{% if step.tools %}<span class="lbl">{{ s.labels.tool_list }}</span>{% for t in step.tools %}<span class="chip">{% if t.image %}<img class="thumb" src="{{ image_base }}{{ t.image }}" alt="{{ t.id }}">{% else %}<span class="nophoto"></span>{% endif %}<span>{{ t.id }} <small>{{ t.name }}</small></span></span>{% endfor %}{% endif %}{% if step.gauges %}<span class="lbl">{{ s.labels.gauge_list }}</span>{% for g in step.gauges %}<span class="chip gauge">{% if g.image %}<img class="thumb" src="{{ image_base }}{{ g.image }}" alt="{{ g.id }}">{% else %}<span class="nophoto"></span>{% endif %}<span>{{ g.id }} <small>{{ g.name }}{% if g.check %} &middot; {{ s.labels.check_marker }}{% endif %}</small></span></span>{% endfor %}{% endif %}{% if not step.tools and not step.gauges %}-{% endif %}</td>
+      <td>{% if step.check %}<strong>{{ s.labels.characteristic }}:</strong> {{ step.check.characteristic }}<br><strong>{{ s.labels.gauge }}:</strong> {{ step.check.gauge or "-" }}<br><strong>{{ s.labels.frequency }}:</strong> {{ step.check.frequency }}<br><strong>{{ s.labels.reaction }}:</strong> {{ step.check.reaction }}{% else %}-{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>

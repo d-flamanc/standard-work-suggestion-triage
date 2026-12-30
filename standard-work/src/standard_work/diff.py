@@ -6,7 +6,7 @@ decided later, from the path and the content on either side of it, by ``rules.py
 
 Path syntax: ``steps[S06].check.gauge``, ``steps[S06].key_points[1].text``, ``tools[GA-0457]``,
 ``steps[S06].gauges[GA-0457]``, ``steps[S06].images[img/flat.jpg].caption``, ``ppe``,
-``references.control_plan``, ``references.bom[EX-1001]``, ``translations[es].steps[S01].what``. A
+``references.control_plan``, ``references.bom``, ``translations[es].steps[S01].what``. A
 step is named by its id when both documents give every step an id, otherwise by its number ``n``.
 A step's pictures are named by their file, its tools and gauges by their ids.
 
@@ -364,18 +364,6 @@ def _translations(out: list[Change], base: Document, proposed: Document) -> None
                 _compare(out, f"{step_path}.captions", a.captions, b.captions)
 
 
-def _bom_pins(out: list[Change], before: dict[str, str], after: dict[str, str]) -> None:
-    """The BOM revision a document pins for each of its parts: one path per part."""
-    for part in before:
-        if part not in after:
-            _put(out, f"references.bom[{part}]", REMOVED, before[part])
-    for part in after:
-        if part not in before:
-            _put(out, f"references.bom[{part}]", ADDED, after[part])
-        else:
-            _compare(out, f"references.bom[{part}]", before[part], after[part])
-
-
 def diff(base: Document, proposed: Document) -> list[Change]:
     """Every field path that differs between two revisions of one document."""
     if base.doc_id != proposed.doc_id:
@@ -387,14 +375,13 @@ def diff(base: Document, proposed: Document) -> list[Change]:
         _compare(out, name, getattr(base, name), getattr(proposed, name))
     for name in ("part_numbers", "ppe", "hazards"):
         _compare(out, name, getattr(base, name), getattr(proposed, name))
-    for name in ("pfmea", "control_plan", "drawing"):
+    for name in ("pfmea", "control_plan", "drawing", "bom"):
         _compare(
             out,
             f"references.{name}",
             getattr(base.references, name),
             getattr(proposed.references, name),
         )
-    _bom_pins(out, base.references.bom, proposed.references.bom)
     _tools(out, base, proposed)
     _steps(out, base, proposed)
     _translations(out, base, proposed)

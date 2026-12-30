@@ -63,10 +63,13 @@ class Tool(_Model):
 
 
 class References(_Model):
+    """Controlled documents this one points to. The bill of materials is one of them: it is far
+    too long to print on a standard work sheet, so the sheet links to it instead."""
+
     pfmea: Text | None = None
     control_plan: Text | None = None
     drawing: Text | None = None
-    bom: dict[PartNumber, Revision] = Field(default_factory=dict)
+    bom: Text | None = None
 
 
 class KeyPoint(_Model):
@@ -211,9 +214,6 @@ class Document(_Model):
             values = getattr(self, name)
             if len(values) != len(set(values)):
                 problems.append(f"{name}: entries must be unique")
-        for part in self.references.bom:
-            if part not in self.part_numbers:
-                problems.append(f"references.bom: {part} is not in part_numbers")
 
         if self.status in (Status.RELEASED, Status.OBSOLETE) and self.effective is None:
             problems.append(f"effective: required when status is {self.status.value}")

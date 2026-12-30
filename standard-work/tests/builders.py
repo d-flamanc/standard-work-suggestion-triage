@@ -2,7 +2,7 @@
 
 It is independent of the seed documents so editing seed data never changes what a rule test means.
 Steps have ids; step S03 has a check, a key characteristic, a gauge and two pictures; two gauges
-exist so a gauge swap is possible, and the BOM pin on EX-1001 gives the reference rules a target.
+exist so a gauge swap is possible, and the BOM reference gives the reference rules a target.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ BASE: dict[str, Any] = {
         "pfmea": "PF-118",
         "control_plan": "CP-118",
         "drawing": "EX-1001",
-        "bom": {"EX-1001": "B"},
+        "bom": "BM-118",
     },
     "steps": [
         {

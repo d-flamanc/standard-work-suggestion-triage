@@ -141,6 +141,7 @@
     },
     "References": {
       "additionalProperties": false,
+      "description": "Controlled documents this one points to. The bill of materials is one of them: it is far\ntoo long to print on a standard work sheet, so the sheet links to it instead.",
       "properties": {
         "pfmea": {
           "anyOf": [
@@ -182,14 +183,17 @@
           "title": "Drawing"
         },
         "bom": {
-          "patternProperties": {
-            "^[A-Za-z0-9][A-Za-z0-9._-]*$": {
-              "pattern": "^[A-Z]{1,2}$",
+          "anyOf": [
+            {
+              "minLength": 1,
               "type": "string"
+            },
+            {
+              "type": "null"
             }
-          },
-          "title": "Bom",
-          "type": "object"
+          ],
+          "default": null,
+          "title": "Bom"
         }
       },
       "title": "References",

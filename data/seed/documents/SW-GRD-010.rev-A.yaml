@@ -17,7 +17,7 @@ tools:
   - {id: FX-330, name: ring arbor, image: img/tools/fx-330.svg}
   - {id: TL-022, name: dressing stick, image: img/tools/tl-022.svg}
   - {id: GA-0631, name: outside micrometer, gauge: true, image: img/tools/ga-0631.svg}
-references: {pfmea: PF-104, control_plan: CP-104, drawing: EX-1001}
+references: {pfmea: PF-104, control_plan: CP-104, drawing: EX-1001, bom: BM-104}
 steps:
   - n: 1
     id: S01

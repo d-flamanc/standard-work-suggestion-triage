@@ -1,6 +1,0 @@
-part_no: EX-1001
-revision: B
-effective: 2026-06-01
-lines:
-  - {component: EX-9001, qty: 1, uom: ea, operation: 10}
-  - {component: EX-9101, qty: 3, uom: ml, operation: 40, note: process material per ring}

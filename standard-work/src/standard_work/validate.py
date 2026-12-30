@@ -21,7 +21,6 @@ import yaml
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
-from .bom import PartsLibrary, document_problems
 from .metrics import takt_check
 from .models import Document, KeyPointType, Status, revision_index
 from .schema import json_schema
@@ -152,19 +151,8 @@ def expand_paths(paths: list[str | Path]) -> list[Path]:
     return files
 
 
-def validate_parts(root: str | Path | None = None) -> tuple[PartsLibrary, list[Report]]:
-    """Validate the part master and every BOM file under a parts directory."""
-    library, problems = PartsLibrary.load(root)
-    return library, [Report(p.source, errors=list(p.errors)) for p in problems]
-
-
-def validate_paths(
-    paths: list[str | Path], asset_root: Path | None = None, parts: PartsLibrary | None = None
-) -> list[Report]:
-    """Validate files and directories, then apply the cross-file rules.
-
-    With a parts library, each document is also checked against the part master and the BOMs.
-    """
+def validate_paths(paths: list[str | Path], asset_root: Path | None = None) -> list[Report]:
+    """Validate files and directories, then apply the cross-file rules."""
     reports = [validate_file(f, asset_root) for f in expand_paths(paths)]
     seen: dict[tuple[str, str], Report] = {}
     released: dict[str, list[Report]] = {}
@@ -178,10 +166,6 @@ def validate_paths(
         seen[key] = rep
         if doc.status == Status.RELEASED:
             released.setdefault(doc.doc_id, []).append(rep)
-        if parts is not None:
-            errors, warnings = document_problems(doc, parts)
-            rep.errors.extend(errors)
-            rep.warnings.extend(warnings)
     for doc_id, group in released.items():
         if len(group) > 1:
             for rep in group:
