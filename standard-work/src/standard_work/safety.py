@@ -20,19 +20,35 @@ _EN_GUARD = (
     r"safety (?:switch(?:es)?|gates?|doors?|covers?))"
 )
 _EN_GUARD_STATE = (
-    r"(?:missing|removed|gone|broken|bypassed|disabled|defeated|jammed|cracked|"
+    r"(?:missing|removed|gone|broken|bypassed|disabled|defeated|jammed|cracked|damaged|loose|"
+    r"propped open|wired open|taped over|"
     r"(?:took|taken|left|come|came|fell|falls|falling|pulled|ripped) off|"
-    r"not (?:working|in place|installed|attached)|no longer (?:there|working))"
+    r"(?:(?:is|was|are|were)n['’]t|not) (?:working|in place|installed|attached)|"
+    r"no longer (?:there|working))"
 )
+_EN_ABSENT = r"(?:no|without|lacks?|lacking)"
 _ES_GUARD = (
     r"(?:guardas?|resguardos?|enclavamientos?|cortinas? de luz|(?:paros?|paradas?) de emergencia)"
 )
 _ES_GUARD_STATE = (
     r"(?:faltante|faltan?|quitad[oa]s?|removid[oa]s?|retirad[oa]s?|rot[oa]s?|puentead[oa]s?|"
     r"anulad[oa]s?|deshabilitad[oa]s?|quit(?:o|aron)|retir(?:o|aron)|removi(?:o|eron)|"
-    r"deshabilit(?:o|aron)|puente(?:o|aron)|sin)"
+    r"deshabilit(?:o|aron)|puente(?:o|aron))"
 )
-_GAP = r"(?:\W+\w+){0,3}?\W+"
+_ES_ABSENT = r"(?:sin|no (?:tiene|tienen|hay|existe|existen|cuenta con|cuentan con))"
+_DETERMINER = r"(?:a|an|the|any|working|proper|safety|protective|functional)"
+_ES_DETERMINER = r"(?:la|las|el|los|una|un|ninguna|ningun)"
+# Up to ten words between a device and its state, never across a sentence break. A guard named in
+# one sentence and something "missing" in the next is not the same report.
+_GAP = r"(?:[^\w.!?;]+\w+){0,10}?[^\w.!?;]+"
+_PERSON = r"(?:his|her|their|my|our|a|an)"
+_BODY = (
+    r"(?:fingers?|hands?|thumbs?|wrists?|arms?|legs?|foot|feet|toes?|eyes?|knees?|ankles?|"
+    r"shoulders?)"
+)
+_ES_BODY = r"(?:mano|manos|dedos?|brazo|manga|guante|pierna|pie|cabello|pelo)"
+_CHEMICAL = r"(?:gas|chemicals?|acid|solvent)"
+_ES_CHEMICAL = r"(?:gas|quimic[oa]s?|acidos?)"
 
 
 @dataclass(frozen=True)
@@ -50,11 +66,35 @@ PATTERNS: tuple[Pattern, ...] = (
         "injury",
         "en",
         r"\b(?:injur(?:y|ies|ed)|hurt|bleed(?:ing)?|bled|lacerat\w*|amputat\w*|unconscious|"
-        r"passed out|fainted|ambulance|burned|burnt|electrocut\w*|electric(?:al)? shock|"
-        r"got shocked)\b",
+        r"passed out|fainted|ambulance|burned|burnt|scalded|electrocut\w*)\b",
+    ),
+    Pattern(
+        "injury-body",
+        "en",
+        rf"\b(?:cut|sliced|gashed|crushed|pinched|smashed|sprained|fractured|broke)\W+{_PERSON}\W+"
+        rf"(?:\w+\W+)?{_BODY}\b",
+    ),
+    Pattern(
+        "electric-shock",
+        "en",
+        r"\b(?:(?:got|get|gets|getting|was|were|been|being)\W+(?:\w+\W+)?shocked|"
+        r"shocked\W+(?:by|from)|electric(?:al)?\W+shock)\b",
+    ),
+    Pattern(
+        "caught-in",
+        "en",
+        r"\b(?:(?:hands?|fingers?|arms?|sleeves?|gloves?|hair|clothing|foot|feet|legs?)\W+"
+        r"(?:\w+\W+){0,3}?(?:caught|trapped|pinned|crushed|pulled\W+into|dragged\W+into)|"
+        r"(?:caught|trapped|pinned)\W+(?:(?:his|her|their|my|our|a|an|the)\W+)?"
+        r"(?:hands?|fingers?|arms?|sleeves?|gloves?|hair|clothing))\b",
     ),
     Pattern("guard-missing", "en", rf"\b{_EN_GUARD}\b{_GAP}{_EN_GUARD_STATE}\b"),
     Pattern("guard-removed", "en", rf"\b{_EN_GUARD_STATE}\b{_GAP}{_EN_GUARD}\b"),
+    Pattern(
+        "guard-absent",
+        "en",
+        rf"\b{_EN_ABSENT}\W+(?:{_DETERMINER}\W+){{0,2}}{_EN_GUARD}\b",
+    ),
     Pattern("lockout", "en", r"\b(?:lock[ -]?out|loto|tag[ -]?out)\b"),
     Pattern("fire", "en", r"\b(?:fires?|flames?)\b"),
     Pattern("smoke", "en", r"\b(?:smok(?:e|ing|y)|smou?ldering)\b"),
@@ -73,18 +113,30 @@ PATTERNS: tuple[Pattern, ...] = (
     Pattern(
         "gas-or-chemical",
         "en",
-        r"\b(?:gas leak|leaking gas|chemical spill|acid spill|spilled (?:acid|chemical)|hazmat|"
+        rf"\b(?:{_CHEMICAL}\W+(?:(?:is|are|was|were)\W+)?(?:leak|spill)(?:s|ed|ing)?|"
+        rf"(?:leak|spill)(?:s|ed|ing)?\W+(?:(?:of|from)\W+)?{_CHEMICAL}|hazmat|"
         r"smell(?:s|ed|ing)? (?:like |of )?(?:gas|smoke|burn\w*)|burning smell)\b",
     ),
     Pattern(
         "lesion",
         "es",
-        r"\b(?:lesion\w*|herid[oa]s?|me corte|se corto|sangr(?:e|ado|ando|a)|amput\w+|"
-        r"inconsciente|desmay\w+|ambulancia|quemadur\w+|me queme|se quemo|electrocut\w+|"
-        r"descarga electrica)\b",
+        r"\b(?:lesion\w*|lastim\w+|fractur\w+|machuc\w+|herid[oa]s?|me corte|se corto|"
+        r"sangr(?:e|ado|ando|a)|amput\w+|inconsciente|desmay\w+|ambulancia|quemadur\w+|"
+        r"me queme|se quemo|electrocut\w+|descarga electrica)\b",
+    ),
+    Pattern(
+        "atrapado",
+        "es",
+        rf"\b(?:atrap(?:o|ado|ada|aron|e)\W+(?:(?:la|el|mi|su|me|las|los)\W+)?{_ES_BODY}|"
+        rf"{_ES_BODY}\W+(?:\w+\W+){{0,3}}?atrap(?:ad[oa]s?|o|aron))\b",
     ),
     Pattern("guarda-estado", "es", rf"\b{_ES_GUARD}\b{_GAP}{_ES_GUARD_STATE}\b"),
     Pattern("estado-guarda", "es", rf"\b{_ES_GUARD_STATE}\b{_GAP}{_ES_GUARD}\b"),
+    Pattern(
+        "guarda-ausente",
+        "es",
+        rf"\b{_ES_ABSENT}\W+(?:{_ES_DETERMINER}\W+){{0,2}}{_ES_GUARD}\b",
+    ),
     Pattern(
         "bloqueo",
         "es",
@@ -107,7 +159,8 @@ PATTERNS: tuple[Pattern, ...] = (
     Pattern(
         "gas-o-quimico",
         "es",
-        r"\b(?:fuga de gas|escape de gas|derrame (?:quimico|de acido)|"
+        rf"\b(?:(?:fuga|derrame|escape)s?\W+(?:de\W+)?{_ES_CHEMICAL}|"
+        rf"{_ES_CHEMICAL}\W+(?:\w+\W+)?(?:derramad[oa]s?|fugando|escapando)|"
         r"huele a (?:gas|quemado|humo)|olor a (?:quemado|humo|gas))\b",
     ),
 )

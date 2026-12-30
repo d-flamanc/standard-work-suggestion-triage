@@ -124,12 +124,16 @@ with the document ID on file and the paths that caused it.
 
 A suggestion that describes a hazard happening now must page the area supervisor and EHS before
 anything else. The model can flag one, and `standard_work/safety.py` checks the raw text for the same
-thing with plain patterns, English and Spanish: injury, a guard or interlock missing or removed,
-lockout/tagout, fire, smoke, sparking, exposed wiring, gas or chemical leaks. **Code ORs the two**:
+thing with plain patterns, English and Spanish: injury (including cuts, crush and caught-in events and
+electric shock), a guard or interlock missing, removed, damaged or absent ("no guard", "without a
+guard", "sin guarda"), lockout/tagout, fire, smoke, sparking, exposed wiring, and gas or chemical
+leaks and spills. **Code ORs the two**:
 either can trigger `urgent_safety`, and a model that says "not urgent" cannot veto a keyword hit.
 
 The patterns are deliberately sensitive. A false alarm costs a phone call; a missed one costs more.
-Text is lower-cased and stripped of accents before matching. Each pattern has positive examples and
+A device and its state are matched anywhere within ten words in the same sentence, so "the guard on
+the lap plate is missing" is caught; a sentence break ends the match. Text is lower-cased and
+stripped of accents before matching. Each pattern has positive examples and
 the test suite includes benign texts that must not match. To add a pattern, add it to `PATTERNS` and
 add at least one example to `tests/test_safety.py`; the suite fails if a pattern has none.
 
