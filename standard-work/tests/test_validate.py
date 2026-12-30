@@ -73,26 +73,6 @@ INTEGRITY_CASES = [
         "each revision may appear once",
     ),
     (
-        "translation of an unknown step",
-        lambda d: d["translations"]["es"]["steps"].append({"step": "S99", "what": "x"}),
-        "unknown step S99",
-    ),
-    (
-        "translation of a step twice",
-        lambda d: d["translations"]["es"]["steps"].append({"step": "S01", "what": "x"}),
-        "translated twice",
-    ),
-    (
-        "translation into English",
-        lambda d: d["translations"].update(en={"title": "x"}),
-        "the document itself is the English text",
-    ),
-    (
-        "translated hazards of the wrong length",
-        lambda d: d["translations"]["es"]["hazards"].append("x"),
-        "hazards: expected 1 entries",
-    ),
-    (
         "duplicate tool ids",
         lambda d: d["tools"].append({"id": "FX-221", "name": "again"}),
         "tool ids must be unique",
@@ -157,16 +137,6 @@ INTEGRITY_CASES = [
         lambda d: d["tools"][0].update(image="img/../a.jpg"),
         "String should match pattern",
     ),
-    (
-        "translated tool name for an unknown tool",
-        lambda d: d["translations"]["es"]["tools"].update({"FX-999": "x"}),
-        "tools: unknown tool FX-999",
-    ),
-    (
-        "translated captions of the wrong length",
-        lambda d: d["translations"]["es"]["steps"][1]["captions"].pop(),
-        "captions: expected 2 entries",
-    ),
     ("duplicate step ids", lambda d: d["steps"][1].update(id="S01"), "step ids must be unique"),
     ("no part numbers", lambda d: d.update(part_numbers=[]), "at least 1 item"),
     ("lowercase revision", lambda d: d.update(revision="c"), "String should match pattern"),
@@ -217,7 +187,6 @@ LINT_CASES = [
         lambda d: None,
         "tools: gauge GA-0460 is not used by any step",
     ),
-    ("incomplete translation", lambda d: None, "steps not translated: S02, S04"),
     ("steps not numbered from 1", lambda d: d["steps"][3].update(n=7), "not numbered 1..N"),
     (
         "revision missing from history",

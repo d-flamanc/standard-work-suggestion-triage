@@ -99,37 +99,12 @@ BASE: dict[str, Any] = {
         {"rev": "A", "date": "2026-03-09", "change": "Initial release"},
         {"rev": "C", "date": "2026-11-02", "change": "Added hazard", "suggestion": "SW-2026-0098"},
     ],
-    "translations": {
-        "es": {
-            "title": "Prensar e inspeccionar la pieza",
-            "hazards": ["punto de atrapamiento en la prensa"],
-            "ppe": ["lentes de seguridad"],
-            "tools": {"FX-221": "portapieza"},
-            "steps": [
-                {
-                    "step": "S01",
-                    "what": "Cargar la pieza",
-                    "key_points": [
-                        "Asiente la pieza contra el tope",
-                        "Use el asistente de elevación",
-                    ],
-                },
-                {
-                    "step": "S03",
-                    "captions": ["Coloque el plano sobre la cara", "Cuente las bandas de luz"],
-                },
-            ],
-        }
-    },
 }
 
 
-def base_data(translations: bool = True) -> dict[str, Any]:
-    data = deepcopy(BASE)
-    if not translations:
-        data["translations"] = {}
-    return data
+def base_data() -> dict[str, Any]:
+    return deepcopy(BASE)
 
 
-def base_doc(translations: bool = True) -> Document:
-    return Document.model_validate(base_data(translations))
+def base_doc() -> Document:
+    return Document.model_validate(base_data())

@@ -82,7 +82,6 @@ RULES: tuple[Rule, ...] = (
         MINOR,
         "a step's pictures or a tool's photo: adding, removing, reordering, replacing, captioning",
     ),
-    Rule("translation", r"translations\[\](\..*)?", MINOR, "any translation"),
     Rule(
         "steps",
         r"steps|steps\[\]|steps\[\]\.(n|id)",

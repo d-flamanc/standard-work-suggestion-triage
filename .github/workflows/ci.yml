@@ -73,7 +73,7 @@ jobs:
           fi
       - name: Render every document in every language, Markdown and HTML
         run: |
-          uv run sw render ../data/seed/documents --format both --lang all --out ../rendered
+          uv run sw render ../data/seed/documents --format both --out ../rendered
           cp -r ../data/seed/documents/img ../rendered/img
       - name: Check that the published JSON Schema is current
         run: uv run sw schema --check

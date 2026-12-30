@@ -16,10 +16,10 @@ from tests.paths import INVALID_DIR, SEED_DIR
 @pytest.fixture
 def pair(tmp_path):
     """A base document and a proposal that swaps the check gauge, as files."""
-    data = base_data(translations=False)
+    data = base_data()
     data["steps"][2]["check"]["gauge"] = "GA-0460"
     base_file, proposed_file = tmp_path / "base.yaml", tmp_path / "proposed.yaml"
-    write_document(base_doc(translations=False), base_file)
+    write_document(base_doc(), base_file)
     write_document(Document.model_validate(data), proposed_file)
     return str(base_file), str(proposed_file)
 
@@ -89,7 +89,9 @@ def test_validate_with_nothing_to_validate_fails(tmp_path, capsys):
 
 def test_render_one_file_to_stdout(capsys):
     assert main(["render", str(SEED_DIR / "SW-LAP-010.rev-C.yaml")]) == 0
-    assert capsys.readouterr().out.startswith("# SW-LAP-010 · Revision C")
+    assert capsys.readouterr().out.startswith(
+        "# Lap and inspect seal face\n\n| Document | Revision"
+    )
 
 
 def test_render_several_outputs_needs_an_output_directory(capsys):
@@ -98,20 +100,18 @@ def test_render_several_outputs_needs_an_output_directory(capsys):
 
 
 def test_render_everything_to_a_directory(tmp_path, capsys):
-    assert (
-        main(["render", str(SEED_DIR), "--format", "both", "--lang", "all", "--out", str(tmp_path)])
-        == 0
-    )
+    assert main(["render", str(SEED_DIR), "--format", "both", "--out", str(tmp_path)]) == 0
     names = {p.name for p in tmp_path.iterdir()}
     assert "SW-LAP-010.rev-C.md" in names
-    assert "SW-LAP-010.rev-C.es.html" in names
-    assert "SW-ASM-010.rev-D.es.md" in names
+    assert "SW-LAP-010.rev-C.html" in names
+    assert "SW-ASM-010.rev-D.md" in names
     capsys.readouterr()
 
 
-def test_render_reports_a_missing_translation_as_an_error(capsys):
-    assert main(["render", str(SEED_DIR / "SW-TRN-010.rev-B.yaml"), "--lang", "es"]) == 1
-    assert "no 'es' translation" in capsys.readouterr().err
+def test_render_has_no_language_option(capsys):
+    with pytest.raises(SystemExit):
+        main(["render", str(SEED_DIR / "SW-TRN-010.rev-B.yaml"), "--lang", "es"])
+    capsys.readouterr()
 
 
 def test_schema_check_passes_and_prints(capsys):

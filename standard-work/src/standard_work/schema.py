@@ -29,7 +29,7 @@ def json_schema() -> dict[str, Any]:
         "description": (
             "One revision of one standard work document: a TWI Job Instruction breakdown with "
             "time, a built-in-quality check per step and revision control. Cross-field rules "
-            "(unique step ids, check gauges that exist in tools, translation lengths) are "
+            "(unique step ids, check gauges that exist in tools) are "
             "enforced by the validator, not by this schema."
         ),
         **body,

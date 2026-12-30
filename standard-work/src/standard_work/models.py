@@ -23,7 +23,6 @@ Revision = Annotated[str, StringConstraints(pattern=r"^[A-Z]{1,2}$")]
 StepId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$")]
 ToolId = Annotated[str, StringConstraints(pattern=r"^[A-Z]{1,4}-\d{2,5}$")]
 PartNumber = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]*$")]
-LangCode = Annotated[str, StringConstraints(pattern=r"^[a-z]{2}$")]
 # A relative path to a picture: no scheme, no leading slash, no ".." segment, a known extension.
 ImagePath = Annotated[
     str,
@@ -129,22 +128,6 @@ class HistoryEntry(_Model):
     suggestion: Annotated[str, StringConstraints(pattern=r"^SW-\d{4}-\d{4}$")] | None = None
 
 
-class StepTranslation(_Model):
-    step: Text
-    what: Text | None = None
-    why: Text | None = None
-    key_points: list[Text] = Field(default_factory=list)
-    captions: list[Text] = Field(default_factory=list)
-
-
-class Translation(_Model):
-    title: Text | None = None
-    hazards: list[Text] = Field(default_factory=list)
-    ppe: list[Text] = Field(default_factory=list)
-    tools: dict[ToolId, Text] = Field(default_factory=dict)
-    steps: list[StepTranslation] = Field(default_factory=list)
-
-
 class Document(_Model):
     doc_id: DocId
     title: Text
@@ -164,7 +147,6 @@ class Document(_Model):
     references: References = Field(default_factory=References)
     steps: list[Step] = Field(min_length=1)
     history: list[HistoryEntry] = Field(default_factory=list)
-    translations: dict[LangCode, Translation] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _integrity(self) -> Document:
@@ -226,7 +208,6 @@ class Document(_Model):
             if revision_index(h.rev) > current:
                 problems.append(f"history: revision {h.rev} is later than the document revision")
 
-        problems.extend(self._translation_problems())
         return problems
 
     def _step_equipment_problems(self) -> list[str]:
@@ -251,40 +232,6 @@ class Document(_Model):
                         problems.append(
                             f"{where}.{field}: {tool_id} is {kind}; list it under {other}"
                         )
-        return problems
-
-    def _translation_problems(self) -> list[str]:
-        problems: list[str] = []
-        for lang, tr in self.translations.items():
-            where = f"translations.{lang}"
-            if lang == "en":
-                problems.append(f"{where}: the document itself is the English text")
-            if tr.hazards and len(tr.hazards) != len(self.hazards):
-                problems.append(f"{where}.hazards: expected {len(self.hazards)} entries")
-            if tr.ppe and len(tr.ppe) != len(self.ppe):
-                problems.append(f"{where}.ppe: expected {len(self.ppe)} entries")
-            for tool_id in tr.tools:
-                if self.tool_by_id(tool_id) is None:
-                    problems.append(f"{where}.tools: unknown tool {tool_id}")
-            seen: set[str] = set()
-            for st in tr.steps:
-                base = self.step_by_key(st.step)
-                if base is None:
-                    problems.append(f"{where}.steps: unknown step {st.step}")
-                    continue
-                if st.step in seen:
-                    problems.append(f"{where}.steps: step {st.step} translated twice")
-                seen.add(st.step)
-                if st.key_points and len(st.key_points) != len(base.key_points):
-                    expected = len(base.key_points)
-                    problems.append(
-                        f"{where}.steps[{st.step}].key_points: expected {expected} entries"
-                    )
-                if st.captions and len(st.captions) != len(base.images):
-                    expected = len(base.images)
-                    problems.append(
-                        f"{where}.steps[{st.step}].captions: expected {expected} entries"
-                    )
         return problems
 
 

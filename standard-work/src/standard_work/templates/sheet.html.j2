@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ s.lang }}">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,19 +8,12 @@
   @page { size: letter landscape; margin: 10mm; }
   * { box-sizing: border-box; }
   body { font: 12px/1.35 "Segoe UI", Arial, sans-serif; color: #111; margin: 0; padding: 16px; }
-  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-  h1 { font-size: 20px; margin: 2px 0 8px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
   h2 { font-size: 14px; margin: 16px 0 6px; }
-  .docid { font-weight: 700; letter-spacing: .03em; }
-  .badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 700; border: 1px solid #555; }
-  .status-released { background: #e3f4e3; border-color: #2e7d32; }
-  .status-obsolete { background: #eee; color: #666; }
-  .status-draft, .status-in_review, .status-trial { background: #fff4d6; border-color: #b26a00; }
   table { border-collapse: collapse; width: 100%; }
   th, td { border: 1px solid #777; padding: 4px 6px; vertical-align: top; text-align: left; }
   th { background: #f0f0f0; }
-  table.meta { width: auto; }
-  table.meta th { width: 150px; }
+  p.line { margin: 8px 0; }
   .banner { display: flex; gap: 12px; margin: 8px 0; }
   .banner > div { flex: 1; border: 2px solid #c62828; padding: 6px 8px; }
   .banner .ppe { border-color: #1565c0; }
@@ -52,23 +45,16 @@
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <div><span class="docid">{{ s.doc_id }}</span> &middot; {{ s.labels.revision }} {{ s.revision }}
-      <span class="badge status-{{ s.status }}">{{ s.status_label }}</span></div>
-    <h1>{{ s.title }}</h1>
-  </div>
-  <table class="meta">
-    <tr><th>{{ s.labels.area }} / {{ s.labels.cell }}</th><td>{{ s.area }} / {{ s.cell }}</td></tr>
-    <tr><th>{{ s.labels.operation }}</th><td>{{ s.operation }}</td></tr>
-    <tr><th>{{ s.labels.parts }}</th><td>{{ s.part_numbers | join(", ") }}</td></tr>
-    <tr><th>{{ s.labels.effective }}</th><td>{{ s.effective or "-" }}</td></tr>
-    <tr><th>{{ s.labels.takt }}</th><td>{{ "%g" | format(s.takt_s) }} s</td></tr>
-    <tr><th>{{ s.labels.cycle }}</th><td>{{ "%g" | format(s.cycle_time_s) }} s
-      {% if s.takt_exceeded %}<span class="over">{{ s.labels.exceeds }}</span>{% else %}({{ s.labels.fits }}){% endif %}</td></tr>
-    <tr><th>{{ s.labels.wip }}</th><td>{{ s.standard_wip }}</td></tr>
-  </table>
-</header>
+<h1>{{ s.title }}</h1>
+<table class="doc">
+  <thead>
+    <tr><th>{{ s.labels.document }}</th><th>{{ s.labels.revision }}</th><th>{{ s.labels.status }}</th><th>{{ s.labels.effective }}</th><th>{{ s.labels.area }}</th><th>{{ s.labels.cell }}</th><th>{{ s.labels.operation }}</th><th>{{ s.labels.owner }}</th><th>{{ s.labels.takt }}</th><th>{{ s.labels.wip }}</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>{{ s.doc_id }}</td><td>{{ s.revision }}</td><td>{{ s.status }}</td><td>{{ s.effective or "-" }}</td><td>{{ s.area }}</td><td>{{ s.cell }}</td><td>{{ s.operation }}</td><td>{{ s.owner_role }}</td><td>{{ "%g" | format(s.takt_s) }} s</td><td>{{ s.standard_wip }}</td></tr>
+  </tbody>
+</table>
+<p class="line"><strong>{{ s.labels.parts }}:</strong> {{ s.part_numbers | join(", ") }}</p>
 
 <div class="banner">
   <div class="hazards">
@@ -109,6 +95,8 @@
   {% endfor %}
   </tbody>
 </table>
+
+<p class="line"><strong>{{ s.labels.cycle }}</strong> ({{ s.labels.cycle_basis }}): {{ "%g" | format(s.cycle_time_s) }} s {{ s.labels.against_takt }} {{ "%g" | format(s.takt_s) }} s{% if s.takt_exceeded %}. <span class="over">{{ s.labels.exceeds }}</span>{% else %} ({{ s.labels.fits }}){% endif %}. {{ s.labels.machine }}: {{ "%g" | format(s.machine_time_s) }} s.</p>
 
 {% if s.references %}
 <p><strong>{{ s.labels.references }}:</strong> {% for label, value in s.references %}{{ label }} {{ value }}{% if not loop.last %}; {% endif %}{% endfor %}</p>

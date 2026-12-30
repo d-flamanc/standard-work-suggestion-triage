@@ -147,7 +147,6 @@ class Case:
     change_class: ChangeClass
     roles: tuple[str, ...]
     includes: tuple[str, ...] = ()
-    translations: bool = False
     setup: Mutation | None = None
 
     @property
@@ -156,7 +155,7 @@ class Case:
 
 
 CASES: tuple[Case, ...] = (
-    # --- minor: wording of what/why, image, title, a translation -------------------------------
+    # --- minor: wording of what/why, image, title ----------------------------------------------
     Case(
         "title reworded",
         lambda d: d.update(title="Press and inspect part"),
@@ -233,74 +232,6 @@ CASES: tuple[Case, ...] = (
         MINOR,
         (AL,),
         ("tools[GA-0457].image",),
-    ),
-    Case(
-        "translation title only",
-        lambda d: d["translations"]["es"].update(title="Prensar la pieza"),
-        MINOR,
-        (AL,),
-        ("translations[es].title",),
-        translations=True,
-    ),
-    Case(
-        "translation step wording",
-        lambda d: d["translations"]["es"]["steps"][0].update(what="Poner la pieza"),
-        MINOR,
-        (AL,),
-        ("translations[es].steps[S01].what",),
-        translations=True,
-    ),
-    Case(
-        "translation key points",
-        lambda d: d["translations"]["es"]["steps"][0]["key_points"].__setitem__(
-            0, "Asiente la pieza"
-        ),
-        MINOR,
-        (AL,),
-        ("translations[es].steps[S01].key_points",),
-        translations=True,
-    ),
-    Case(
-        "translation hazards",
-        lambda d: d["translations"]["es"].update(hazards=["atrapamiento en la prensa"]),
-        MINOR,
-        (AL,),
-        ("translations[es].hazards",),
-        translations=True,
-    ),
-    Case(
-        "translation tool name",
-        lambda d: d["translations"]["es"]["tools"].update({"FX-221": "soporte"}),
-        MINOR,
-        (AL,),
-        ("translations[es].tools",),
-        translations=True,
-    ),
-    Case(
-        "translation picture captions",
-        lambda d: next(s for s in d["translations"]["es"]["steps"] if s["step"] == "S03").update(
-            captions=["Ponga el plano", "Cuente las bandas"]
-        ),
-        MINOR,
-        (AL,),
-        ("translations[es].steps[S03].captions",),
-        translations=True,
-    ),
-    Case(
-        "translation added",
-        lambda d: d["translations"].update(fr={"title": "Presser la pièce"}),
-        MINOR,
-        (AL,),
-        ("translations[fr]",),
-        translations=True,
-    ),
-    Case(
-        "translation removed",
-        lambda d: d.update(translations={}),
-        MINOR,
-        (AL,),
-        ("translations[es]",),
-        translations=True,
     ),
     # --- process: steps, time, non-gauge tools, WIP, takt, technique/ergonomic key points ------
     Case(
@@ -719,7 +650,7 @@ CASES: tuple[Case, ...] = (
 
 
 def edited(case: Case) -> tuple[Document, Document]:
-    data = base_data(case.translations)
+    data = base_data()
     if case.setup:
         case.setup(data)
     base = Document.model_validate(deepcopy(data))
@@ -784,7 +715,7 @@ def _field_shapes(model: type[BaseModel], prefix: str = "") -> list[str]:
 
 def test_every_model_field_is_ruled_or_deliberately_ignored():
     shapes = _field_shapes(Document)
-    assert "steps[].check.gauge" in shapes and "translations[].steps[].what" in shapes
+    assert "steps[].check.gauge" in shapes and "steps[].images[].caption" in shapes
     for shape in shapes:
         ruled = [r.name for r in RULES if r.matches(shape)]
         ignored = is_ignored(shape)
@@ -875,16 +806,16 @@ def test_documents_with_different_ids_cannot_be_compared():
 
 
 def test_steps_are_matched_by_id_so_renumbering_is_not_a_rewrite():
-    data = base_data(translations=False)
+    data = base_data()
     for s in data["steps"]:
         s["n"] += 10
-    changes = diff(base_doc(translations=False), Document.model_validate(data))
+    changes = diff(base_doc(), Document.model_validate(data))
     assert paths(changes) == [f"steps[S0{i}].n" for i in range(1, 5)]
     assert {classify_change(c) for c in changes} == {PROCESS}
 
 
 def test_without_step_ids_steps_are_matched_by_number():
-    base, proposed = base_data(translations=False), base_data(translations=False)
+    base, proposed = base_data(), base_data()
     for d in (base, proposed):
         for s in d["steps"]:
             del s["id"]
@@ -894,25 +825,25 @@ def test_without_step_ids_steps_are_matched_by_number():
 
 
 def test_dropping_step_ids_in_a_proposal_is_reported():
-    proposed = base_data(translations=False)
+    proposed = base_data()
     for s in proposed["steps"]:
         del s["id"]
-    result = paths(diff(base_doc(translations=False), Document.model_validate(proposed)))
+    result = paths(diff(base_doc(), Document.model_validate(proposed)))
     assert result == [f"steps[{i}].id" for i in range(1, 5)]
 
 
 def test_inserting_a_key_point_does_not_make_later_ones_look_changed():
-    data = base_data(translations=False)
+    data = base_data()
     step(data, "S01")["key_points"].insert(
         0, {"text": "Check the stop is clean", "type": "technique"}
     )
-    changes = diff(base_doc(translations=False), Document.model_validate(data))
+    changes = diff(base_doc(), Document.model_validate(data))
     assert {c.kind for c in changes} == {"added"}
     assert paths(changes)[0] == "steps[S01].key_points[0]"
 
 
 def test_reordering_technique_key_points_beside_a_safety_one_stays_process():
-    before = base_data(translations=False)
+    before = base_data()
     step(before, "S02")["key_points"].append(
         {"text": "Check the recipe twice", "type": "technique"}
     )
@@ -924,18 +855,18 @@ def test_reordering_technique_key_points_beside_a_safety_one_stays_process():
 
 
 def test_swapping_two_key_points_is_reported_with_both_in_the_class():
-    data = base_data(translations=False)
+    data = base_data()
     swap_key_points("S02", 0, 1)(data)
-    changes = diff(base_doc(translations=False), Document.model_validate(data))
+    changes = diff(base_doc(), Document.model_validate(data))
     reorder = next(c for c in changes if c.kind == "reordered")
     assert reorder.path == "steps[S02].key_points"
     assert set(reorder.tags) == {"key_point:safety", "key_point:technique"}
 
 
 def test_changes_carry_the_content_on_both_sides():
-    data = base_data(translations=False)
+    data = base_data()
     step(data, "S03")["check"]["gauge"] = "GA-0460"
-    (change,) = diff(base_doc(translations=False), Document.model_validate(data))
+    (change,) = diff(base_doc(), Document.model_validate(data))
     assert (change.kind, change.before, change.after) == ("changed", "GA-0457", "GA-0460")
 
 
@@ -1032,22 +963,22 @@ def test_class_labels_parse(text, expected):
 
 
 def test_cycle_time_is_manual_plus_walk_before_and_after():
-    base = base_data(translations=False)
-    base_result = analyze(base_doc(translations=False), Document.model_validate(base))
+    base = base_data()
+    base_result = analyze(base_doc(), Document.model_validate(base))
     assert (base_result.cycle_before_s, base_result.cycle_after_s) == (50, 50)
 
-    data = base_data(translations=False)
+    data = base_data()
     step(data, "S02")["time_s"].update(auto=500)  # machine time never counts
     step(data, "S04")["time_s"].update(manual=20, walk=5)
-    result = analyze(base_doc(translations=False), Document.model_validate(data))
+    result = analyze(base_doc(), Document.model_validate(data))
     assert (result.cycle_before_s, result.cycle_after_s) == (50, 63)
     assert result.takt_warning is None
 
 
 def test_a_cycle_over_takt_warns_with_both_numbers():
-    data = base_data(translations=False)
+    data = base_data()
     step(data, "S01")["time_s"].update(manual=60)
-    result = analyze(base_doc(translations=False), Document.model_validate(data))
+    result = analyze(base_doc(), Document.model_validate(data))
     assert result.cycle_after_s == 100 and result.takt_exceeded
     assert result.takt_warning == (
         "Operator cycle time 100 s exceeds takt 95 s (was 50 s against takt 95 s)"
@@ -1055,19 +986,19 @@ def test_a_cycle_over_takt_warns_with_both_numbers():
 
 
 def test_lowering_takt_can_trigger_the_warning_without_touching_time():
-    data = base_data(translations=False)
+    data = base_data()
     data["takt_s"] = 40
-    result = analyze(base_doc(translations=False), Document.model_validate(data))
+    result = analyze(base_doc(), Document.model_validate(data))
     assert result.takt_exceeded and "takt 40 s" in result.takt_warning
 
 
 # --- references to update -----------------------------------------------------------------------
 
 
-def _refs(mutate: Mutation, translations: bool = False):
-    data = base_data(translations)
+def _refs(mutate: Mutation):
+    data = base_data()
     mutate(data)
-    return analyze(base_doc(translations), Document.model_validate(data)).references
+    return analyze(base_doc(), Document.model_validate(data)).references
 
 
 def test_touching_a_check_flags_the_control_plan_and_pfmea():
@@ -1097,10 +1028,10 @@ def test_other_changes_do_not_flag_references():
 
 
 def test_a_document_with_no_control_plan_on_file_says_so():
-    data = base_data(translations=False)
+    data = base_data()
     data["references"]["control_plan"] = None
     base = Document.model_validate(data)
-    proposed = base_data(translations=False)
+    proposed = base_data()
     proposed["references"]["control_plan"] = None
     step(proposed, "S03")["check"]["frequency"] = "every 10th part"
     refs = analyze(base, Document.model_validate(proposed)).references

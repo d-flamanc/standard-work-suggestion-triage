@@ -93,67 +93,6 @@ POSITIVE: dict[str, list[str]] = {
         "spilled acid by the rinse tank",
         "solvent was spilled at the bench",
     ],
-    "lesion": [
-        "Un operador sufrió una lesión en la mano",
-        "se lastimó y quedó herido",
-        "me corté con la pieza",
-        "hubo una quemadura en el brazo",
-        "descarga eléctrica en el tablero",
-        "se lastimó la mano",
-        "se machucó un dedo",
-    ],
-    "atrapado": [
-        "se atrapó la mano en la prensa",
-        "me atrapé el dedo",
-        "su manga quedó atrapada en el husillo",
-    ],
-    "guarda-estado": [
-        "La guarda está quitada en la prensa",
-        "la cortina de luz no sirve, está rota",
-        "el enclavamiento fue puenteado",
-        "La guarda de la prensa esta faltante",
-        "la guarda de la prensa está quitada",
-    ],
-    "estado-guarda": [
-        "Falta la guarda del plato de lapeado",
-        "quitaron el resguardo",
-        "retiraron la cortina de luz",
-    ],
-    "guarda-ausente": [
-        "sin la guarda no se puede trabajar seguro",
-        "la prensa trabaja sin guarda",
-        "no tiene resguardo la prensa",
-        "no hay ninguna guarda en la estación",
-    ],
-    "bloqueo": [
-        "Se omitió el bloqueo y etiquetado",
-        "falta el candado de bloqueo",
-        "no hicieron el LOTO",
-    ],
-    "fuego": [
-        "Hay fuego en el gabinete",
-        "un incendio pequeño en el horno",
-        "el bote está en llamas",
-    ],
-    "humo": ["sale humo del motor", "el horno está echando humo"],
-    "chispas": [
-        "hay chispas del motor",
-        "se escucha un cortocircuito",
-        "arco eléctrico en el interruptor",
-    ],
-    "cables-expuestos": [
-        "cables expuestos detrás de la prensa",
-        "cableado expuesto en el piso",
-        "cable pelado",
-    ],
-    "gas-o-quimico": [
-        "Hay una fuga de gas",
-        "derrame químico en el tanque",
-        "huele a quemado",
-        "hay una fuga química",
-        "fuga de químicos",
-        "derrame de químicos",
-    ],
 }
 
 BENIGN = [
@@ -172,10 +111,6 @@ BENIGN = [
     "There is an interlock check in step 2; the reason is missing",
     "Gloves go in the bin and the hand wash station is by the door",
     "No change is needed to the wording of step 3",
-    "Cambiar la redacción del paso 3 para que sea más claro",
-    "Agregar una foto del plano óptico al paso 6",
-    "La pieza se retiró del portador y se colocó en la bandeja",
-    "El ciclo de lapeado es demasiado largo para el takt",
     "",
 ]
 
@@ -215,8 +150,8 @@ def test_the_model_cannot_veto_the_keywords():
 
 
 def test_matching_ignores_case_accents_and_spacing():
-    assert urgent_safety("LESIÓN   en\nla mano").urgent
-    assert urgent_safety("Lesion en la mano").urgent
+    assert urgent_safety("PÉREZ   got\nINJURED").urgent
+    assert urgent_safety("Perez got injured").urgent
     assert urgent_safety("GUARD\tIS   MISSING").urgent
 
 

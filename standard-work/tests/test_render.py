@@ -1,4 +1,4 @@
-"""Rendering: every seed document, every language, both formats, and the escaping rules."""
+"""Rendering: every seed document, both formats, and the escaping rules."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import re
 import pytest
 
 from standard_work.models import Document
-from standard_work.render import build_sheet, render_html, render_markdown
+from standard_work.render import render_html, render_markdown
 from standard_work.yamlio import load_document
 from tests.builders import base_data
 from tests.paths import SEED_DIR
@@ -15,21 +15,16 @@ from tests.paths import SEED_DIR
 SEED_FILES = sorted(SEED_DIR.glob("*.yaml"))
 
 
-def _languages(doc: Document) -> list[str]:
-    return ["en", *sorted(doc.translations)]
-
-
 @pytest.mark.parametrize("path", SEED_FILES, ids=lambda p: p.name)
-def test_every_document_renders_in_every_language_and_format(path):
+def test_every_document_renders_in_both_formats(path):
     doc = load_document(path)
-    for lang in _languages(doc):
-        md = render_markdown(doc, lang)
-        html = render_html(doc, lang)
-        assert doc.doc_id in md and doc.doc_id in html
-        assert md.count("\n| ") >= len(doc.steps)
-        assert html.count("<tr") >= len(doc.steps)
-        assert "{{" not in md and "{%" not in md
-        assert "{{" not in html and "{%" not in html
+    md = render_markdown(doc)
+    html = render_html(doc)
+    assert doc.doc_id in md and doc.doc_id in html
+    assert md.count("\n| ") >= len(doc.steps)
+    assert html.count("<tr") >= len(doc.steps)
+    assert "{{" not in md and "{%" not in md
+    assert "{{" not in html and "{%" not in html
 
 
 def test_markdown_blocks_are_separated_by_blank_lines():
@@ -39,35 +34,47 @@ def test_markdown_blocks_are_separated_by_blank_lines():
     assert not re.search(r"[^\n]\n## ", md)
 
 
+def test_the_top_is_the_title_above_one_row_of_identifying_fields():
+    doc = load_document(SEED_DIR / "SW-LAP-010.rev-C.yaml")
+    md = render_markdown(doc)
+    assert md.startswith(
+        "# Lap and inspect seal face\n\n"
+        "| Document | Revision | Status | Effective | Area | Cell | Operation | Owner role "
+        "| Takt | Standard WIP |\n"
+        "|---|---|---|---|---|---|---|---|---|---|\n"
+        "| SW-LAP-010 | C | released | 2026-11-02 | Finishing | Lapping 2 | 40 "
+        "| process_engineer | 95 s | 4 |\n\n"
+        "**Part numbers:** EX-1001, EX-1002\n"
+    )
+    html = render_html(doc)
+    head = re.findall(r"<th>([^<]*)</th>", html.split("</thead>")[0])
+    assert head == [
+        "Document",
+        "Revision",
+        "Status",
+        "Effective",
+        "Area",
+        "Cell",
+        "Operation",
+        "Owner role",
+        "Takt",
+        "Standard WIP",
+    ]
+    assert html.index("<h1>Lap and inspect seal face</h1>") < html.index('<table class="doc">')
+
+
 def test_sheet_shows_the_check_and_the_cycle_time():
     md = render_markdown(load_document(SEED_DIR / "SW-LAP-010.rev-C.yaml"))
     assert "**Characteristic:** face flatness" in md
     assert "**Gauge:** GA-0457" in md
     assert "**Frequency:** every 5th ring" in md
     assert "**Gauges:**<br>" in md and "GA-0457 optical flat (check)" in md
-    assert "Operator cycle time** | 92 s (fits within takt)" in md
+    assert "**Cycle time** (manual + walk): 92 s against takt 95 s (fits within takt)." in md
     assert "Quality · KC" in md
-
-
-def test_spanish_sheet_uses_the_translation_and_falls_back_field_by_field():
-    doc = load_document(SEED_DIR / "SW-LAP-010.rev-C.yaml")
-    md = render_markdown(doc, "es")
-    assert doc.translations["es"].title in md
-    assert "Paso importante" in md
-    assert "Operator cycle time" not in md
-
-
-def test_a_language_without_a_translation_is_an_error():
-    doc = Document.model_validate(base_data())
-    with pytest.raises(ValueError, match="no 'fr' translation"):
-        render_markdown(doc, "fr")
-    with pytest.raises(ValueError, match="no 'fr' translation"):
-        build_sheet(doc, "fr")
 
 
 def test_html_escapes_document_text():
     data = base_data()
-    data["translations"] = {}
     data["title"] = "<script>alert(1)</script> & more"
     data["steps"][0]["what"] = '<img src=x onerror="boom()">'
     html = render_html(Document.model_validate(data))
@@ -78,7 +85,6 @@ def test_html_escapes_document_text():
 
 def test_markdown_table_cells_escape_pipes_and_newlines():
     data = base_data()
-    data["translations"] = {}
     data["steps"][0]["what"] = "Load | seat\nthe part"
     md = render_markdown(Document.model_validate(data))
     assert "Load \\| seat<br>the part" in md
@@ -115,7 +121,6 @@ def test_the_sheet_links_the_bill_of_materials_instead_of_listing_it():
     for text in (render_markdown(doc), render_html(doc)):
         assert "Bill of materials" in text and "BM-118" in text
         assert "Materials" not in text and "Component" not in text
-    assert "Lista de materiales" in render_markdown(doc, "es")
 
 
 def test_a_tool_without_a_photo_shows_a_placeholder_not_a_broken_image():
@@ -124,19 +129,15 @@ def test_a_tool_without_a_photo_shows_a_placeholder_not_a_broken_image():
     assert 'src="None' not in html and 'src=""' not in html
 
 
-def test_the_spanish_sheet_uses_translated_captions_and_tool_names():
+def test_picture_captions_and_tool_names_appear_on_the_sheet():
     doc = Document.model_validate(base_data())
-    es, en = render_markdown(doc, "es"), render_markdown(doc, "en")
-    assert "Coloque el plano sobre la cara" in es and "Place the flat on the face" not in es
-    assert "portapieza" in es and "part carrier" not in es
-    assert "Place the flat on the face" in en and "portapieza" not in en
-    # tools without a translated name keep the English one
-    assert "dispenser" in es
+    md = render_markdown(doc)
+    assert "Place the flat on the face" in md
+    assert "part carrier" in md and "dispenser" in md
 
 
 def test_a_cycle_time_over_takt_is_flagged_on_the_sheet():
     data = base_data()
-    data["translations"] = {}
     data["takt_s"] = 20
     md = render_markdown(Document.model_validate(data))
     assert "EXCEEDS takt" in md

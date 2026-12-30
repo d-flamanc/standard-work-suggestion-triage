@@ -96,7 +96,6 @@ def test_step_key_is_the_id_when_present_else_the_number():
     data = base_data()
     for step in data["steps"]:
         del step["id"]
-    data["translations"] = {}
     assert [s.key for s in Document.model_validate(data).steps] == ["1", "2", "3", "4"]
 
 

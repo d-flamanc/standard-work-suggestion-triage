@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/d-flamanc/standard-work-suggestion-triage/main/standard-work/schema/standard-work.schema.json",
   "title": "Standard work document",
-  "description": "One revision of one standard work document: a TWI Job Instruction breakdown with time, a built-in-quality check per step and revision control. Cross-field rules (unique step ids, check gauges that exist in tools, translation lengths) are enforced by the validator, not by this schema.",
+  "description": "One revision of one standard work document: a TWI Job Instruction breakdown with time, a built-in-quality check per step and revision control. Cross-field rules (unique step ids, check gauges that exist in tools) are enforced by the validator, not by this schema.",
   "$defs": {
     "Check": {
       "additionalProperties": false,
@@ -322,63 +322,6 @@
       "title": "StepTime",
       "type": "object"
     },
-    "StepTranslation": {
-      "additionalProperties": false,
-      "properties": {
-        "step": {
-          "minLength": 1,
-          "title": "Step",
-          "type": "string"
-        },
-        "what": {
-          "anyOf": [
-            {
-              "minLength": 1,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "What"
-        },
-        "why": {
-          "anyOf": [
-            {
-              "minLength": 1,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Why"
-        },
-        "key_points": {
-          "items": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "title": "Key Points",
-          "type": "array"
-        },
-        "captions": {
-          "items": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "title": "Captions",
-          "type": "array"
-        }
-      },
-      "required": [
-        "step"
-      ],
-      "title": "StepTranslation",
-      "type": "object"
-    },
     "Tool": {
       "additionalProperties": false,
       "description": "A tool, fixture or gauge in the document's catalog. Steps refer to it by id.",
@@ -417,59 +360,6 @@
         "name"
       ],
       "title": "Tool",
-      "type": "object"
-    },
-    "Translation": {
-      "additionalProperties": false,
-      "properties": {
-        "title": {
-          "anyOf": [
-            {
-              "minLength": 1,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Title"
-        },
-        "hazards": {
-          "items": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "title": "Hazards",
-          "type": "array"
-        },
-        "ppe": {
-          "items": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "title": "Ppe",
-          "type": "array"
-        },
-        "tools": {
-          "patternProperties": {
-            "^[A-Z]{1,4}-\\d{2,5}$": {
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          "title": "Tools",
-          "type": "object"
-        },
-        "steps": {
-          "items": {
-            "$ref": "#/$defs/StepTranslation"
-          },
-          "title": "Steps",
-          "type": "array"
-        }
-      },
-      "title": "Translation",
       "type": "object"
     }
   },
@@ -590,15 +480,6 @@
       },
       "title": "History",
       "type": "array"
-    },
-    "translations": {
-      "patternProperties": {
-        "^[a-z]{2}$": {
-          "$ref": "#/$defs/Translation"
-        }
-      },
-      "title": "Translations",
-      "type": "object"
     }
   },
   "required": [

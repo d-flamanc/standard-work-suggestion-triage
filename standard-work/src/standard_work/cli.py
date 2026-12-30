@@ -2,7 +2,7 @@
 
 sw validate data/seed/documents --check-assets data/seed/documents
 sw render data/seed/documents/SW-LAP-010.rev-C.yaml --format html > sheet.html
-sw render data/seed/documents --format both --lang all --out rendered
+sw render data/seed/documents --format both --out rendered
 sw diff base.yaml proposed.yaml
 sw classify base.yaml proposed.yaml --model-class minor
 sw urgent "the guard is missing on the lap plate"
@@ -50,35 +50,29 @@ def _validate(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
-def _languages(doc, lang: str) -> list[str]:
-    return ["en", *sorted(doc.translations)] if lang == "all" else [lang]
-
-
 def _render(args: argparse.Namespace) -> int:
     files = expand_paths([args.path])
     formats = ["md", "html"] if args.format == "both" else [args.format]
     out = Path(args.out) if args.out else None
-    if out is None and (len(files) != 1 or args.format == "both" or args.lang == "all"):
-        print("rendering several files, formats or languages needs --out DIR", file=sys.stderr)
+    if out is None and (len(files) != 1 or args.format == "both"):
+        print("rendering several files or formats needs --out DIR", file=sys.stderr)
         return 2
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
     for path in files:
         doc = load_document(path)
-        for lang in _languages(doc, args.lang):
-            for fmt in formats:
-                text = (
-                    render_markdown(doc, lang, image_base=args.image_base)
-                    if fmt == "md"
-                    else render_html(doc, lang, image_base=args.image_base)
-                )
-                if out is None:
-                    sys.stdout.write(text)
-                else:
-                    suffix = "" if lang == "en" else f".{lang}"
-                    target = out / f"{doc.doc_id}.rev-{doc.revision}{suffix}.{fmt}"
-                    target.write_text(text, encoding="utf-8", newline="\n")
-                    print(f"wrote {target}")
+        for fmt in formats:
+            text = (
+                render_markdown(doc, image_base=args.image_base)
+                if fmt == "md"
+                else render_html(doc, image_base=args.image_base)
+            )
+            if out is None:
+                sys.stdout.write(text)
+            else:
+                target = out / f"{doc.doc_id}.rev-{doc.revision}.{fmt}"
+                target.write_text(text, encoding="utf-8", newline="\n")
+                print(f"wrote {target}")
     return 0
 
 
@@ -131,7 +125,7 @@ def _urgent(args: argparse.Namespace) -> int:
     else:
         print("URGENT" if decision.urgent else "not urgent")
         for hit in decision.hits:
-            print(f"  {hit.pattern} ({hit.language}): {hit.matched!r}")
+            print(f"  {hit.pattern}: {hit.matched!r}")
     return 0
 
 
@@ -175,7 +169,6 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("render", help="render a printable sheet")
     r.add_argument("path", help="a document file, or a directory of them (needs --out)")
     r.add_argument("--format", choices=["md", "html", "both"], default="md")
-    r.add_argument("--lang", default="en", help="en, a translated language code, or all")
     r.add_argument("--out", metavar="DIR")
     r.add_argument("--image-base", default="", help="prefix for picture URLs on the sheet")
     r.set_defaults(func=_render)

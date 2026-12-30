@@ -83,13 +83,6 @@ def lint(doc: Document) -> list[str]:
                 out.append(
                     f"steps[{step.key}].key_points[{i}]: kc is set on a {kp.type.value} key point"
                 )
-    for lang, tr in doc.translations.items():
-        done = {st.step for st in tr.steps}
-        missing = [s.key for s in doc.steps if s.key not in done]
-        if tr.title is None:
-            out.append(f"translations.{lang}: title is not translated")
-        if missing:
-            out.append(f"translations.{lang}: steps not translated: {', '.join(missing)}")
     if (
         doc.status == Status.RELEASED
         and revision_index(doc.revision) > 1

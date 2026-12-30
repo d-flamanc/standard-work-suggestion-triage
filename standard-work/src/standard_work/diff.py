@@ -6,7 +6,7 @@ decided later, from the path and the content on either side of it, by ``rules.py
 
 Path syntax: ``steps[S06].check.gauge``, ``steps[S06].key_points[1].text``, ``tools[GA-0457]``,
 ``steps[S06].gauges[GA-0457]``, ``steps[S06].images[img/flat.jpg].caption``, ``ppe``,
-``references.control_plan``, ``references.bom``, ``translations[es].steps[S01].what``. A
+``references.control_plan``, ``references.bom``. A
 step is named by its id when both documents give every step an id, otherwise by its number ``n``.
 A step's pictures are named by their file, its tools and gauges by their ids.
 
@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 from typing import Any
 
-from .models import Check, Document, Image, KeyPoint, Step, Tool, Translation
+from .models import Check, Document, Image, KeyPoint, Step, Tool
 
 ADDED = "added"
 REMOVED = "removed"
@@ -322,48 +322,6 @@ def _tools(out: list[Change], base: Document, proposed: Document) -> None:
         _compare(out, f"tools[{tool_id}].image", old.image, new.image)
 
 
-def _translation_value(tr: Translation) -> dict[str, Any]:
-    return tr.model_dump(mode="json", exclude_none=True)
-
-
-def _translations(out: list[Change], base: Document, proposed: Document) -> None:
-    before, after = base.translations, proposed.translations
-    for lang in sorted(set(before) | set(after)):
-        path = f"translations[{lang}]"
-        if lang not in after:
-            _put(out, path, REMOVED, _translation_value(before[lang]))
-            continue
-        if lang not in before:
-            _put(out, path, ADDED, _translation_value(after[lang]))
-            continue
-        old, new = before[lang], after[lang]
-        _compare(out, f"{path}.title", old.title, new.title)
-        _compare(out, f"{path}.hazards", old.hazards, new.hazards)
-        _compare(out, f"{path}.ppe", old.ppe, new.ppe)
-        _compare(out, f"{path}.tools", old.tools, new.tools)
-        old_steps = {s.step: s for s in old.steps}
-        new_steps = {s.step: s for s in new.steps}
-        for key in sorted(set(old_steps) | set(new_steps)):
-            step_path = f"{path}.steps[{key}]"
-            if key not in new_steps:
-                _put(
-                    out,
-                    step_path,
-                    REMOVED,
-                    old_steps[key].model_dump(mode="json", exclude_none=True),
-                )
-            elif key not in old_steps:
-                _put(
-                    out, step_path, ADDED, new_steps[key].model_dump(mode="json", exclude_none=True)
-                )
-            else:
-                a, b = old_steps[key], new_steps[key]
-                _compare(out, f"{step_path}.what", a.what, b.what)
-                _compare(out, f"{step_path}.why", a.why, b.why)
-                _compare(out, f"{step_path}.key_points", a.key_points, b.key_points)
-                _compare(out, f"{step_path}.captions", a.captions, b.captions)
-
-
 def diff(base: Document, proposed: Document) -> list[Change]:
     """Every field path that differs between two revisions of one document."""
     if base.doc_id != proposed.doc_id:
@@ -384,5 +342,4 @@ def diff(base: Document, proposed: Document) -> list[Change]:
         )
     _tools(out, base, proposed)
     _steps(out, base, proposed)
-    _translations(out, base, proposed)
     return out
