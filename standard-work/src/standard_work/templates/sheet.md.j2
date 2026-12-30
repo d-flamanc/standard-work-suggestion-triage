@@ -4,8 +4,6 @@
 |---|---|---|---|---|---|---|---|---|---|
 | {{ s.doc_id }} | {{ s.revision }} | {{ s.status }} | {{ s.effective or "-" }} | {{ s.area | md_cell }} | {{ s.cell | md_cell }} | {{ s.operation }} | {{ s.owner_role }} | {{ "%g" | format(s.takt_s) }} s | {{ s.standard_wip }} |
 
-**{{ s.labels.parts }}:** {{ s.part_numbers | join(", ") }}
-
 **{{ s.labels.ppe }}:** {{ s.ppe | join("; ") if s.ppe else s.labels.none }}
 
 **{{ s.labels.hazards }}:** {{ s.hazards | join("; ") if s.hazards else s.labels.none }}

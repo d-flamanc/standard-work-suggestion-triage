@@ -150,7 +150,6 @@ def build_sheet(doc: Document) -> dict[str, Any]:
         "area": doc.area,
         "cell": doc.cell,
         "operation": doc.operation,
-        "part_numbers": doc.part_numbers,
         "owner_role": doc.owner_role,
         "takt_s": doc.takt_s,
         "cycle_time_s": tak.cycle_time_s,
@@ -163,6 +162,7 @@ def build_sheet(doc: Document) -> dict[str, Any]:
         "references": [
             (labels[name], value)
             for name, value in (
+                ("parts", ", ".join(doc.part_numbers)),
                 ("pfmea", doc.references.pfmea),
                 ("control_plan", doc.references.control_plan),
                 ("drawing", doc.references.drawing),

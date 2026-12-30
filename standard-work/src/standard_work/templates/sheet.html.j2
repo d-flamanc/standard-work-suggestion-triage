@@ -54,7 +54,6 @@
     <tr><td>{{ s.doc_id }}</td><td>{{ s.revision }}</td><td>{{ s.status }}</td><td>{{ s.effective or "-" }}</td><td>{{ s.area }}</td><td>{{ s.cell }}</td><td>{{ s.operation }}</td><td>{{ s.owner_role }}</td><td>{{ "%g" | format(s.takt_s) }} s</td><td>{{ s.standard_wip }}</td></tr>
   </tbody>
 </table>
-<p class="line"><strong>{{ s.labels.parts }}:</strong> {{ s.part_numbers | join(", ") }}</p>
 
 <div class="banner">
   <div class="hazards">

@@ -44,7 +44,7 @@ def test_the_top_is_the_title_above_one_row_of_identifying_fields():
         "|---|---|---|---|---|---|---|---|---|---|\n"
         "| SW-LAP-010 | C | released | 2026-11-02 | Finishing | Lapping 2 | 40 "
         "| process_engineer | 95 s | 4 |\n\n"
-        "**Part numbers:** EX-1001, EX-1002\n"
+        "**PPE:** safety glasses; cut-resistant gloves\n"
     )
     html = render_html(doc)
     head = re.findall(r"<th>([^<]*)</th>", html.split("</thead>")[0])
@@ -61,6 +61,17 @@ def test_the_top_is_the_title_above_one_row_of_identifying_fields():
         "Standard WIP",
     ]
     assert html.index("<h1>Lap and inspect seal face</h1>") < html.index('<table class="doc">')
+
+
+def test_part_numbers_are_listed_under_references_not_at_the_top():
+    doc = load_document(SEED_DIR / "SW-LAP-010.rev-C.yaml")
+    md = render_markdown(doc)
+    refs = "**References:** Part numbers EX-1001, EX-1002; PFMEA PF-118; Control plan CP-118;"
+    assert refs in md
+    assert md.count("EX-1001, EX-1002") == 1
+    html = render_html(doc)
+    assert html.count("EX-1001, EX-1002") == 1
+    assert html.index("EX-1001, EX-1002") > html.index("<strong>References:</strong>")
 
 
 def test_sheet_shows_the_check_and_the_cycle_time():

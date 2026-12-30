@@ -199,7 +199,7 @@ layout. The top is the document title above one row of identifying fields:
 | Document | Revision | Status | Effective | Area | Cell | Operation | Owner role | Takt | Standard WIP |
 |---|---|---|---|---|---|---|---|---|---|
 
-followed by the part numbers, a banner with the hazards, PPE and the document's tools and gauges,
+followed by a banner with the hazards, PPE and the document's tools and gauges,
 and then the step table, with the columns
 
 | # | Important step | Key points | Reason | Time | Tools / gauges | Quality check |
@@ -209,8 +209,8 @@ A step's **pictures sit inside its Important step cell**, as small captioned thu
 step text; there is no picture section above the steps. The **Tools / gauges column** lists the tools
 and the gauges the step uses, each with its photo, gauges highlighted and marked `check` when they
 are the check's gauge. Key points are marked by type, and `KC` for key characteristics. After the
-table come the cycle time against takt (with a warning when it is exceeded), the references (PFMEA,
-control plan, drawing and the bill-of-materials link), the revision
+table come the cycle time against takt (with a warning when it is exceeded), the references (the
+part numbers, PFMEA, control plan, drawing and the bill-of-materials link), the revision
 history and, in HTML, a sign-off block. A tool without a photo shows a neutral placeholder.
 
 The templates are fixed Jinja2 and never call a model. HTML is autoescaped; Markdown table cells
