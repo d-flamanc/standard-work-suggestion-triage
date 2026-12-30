@@ -108,9 +108,12 @@ BASE: dict[str, Any] = {
 }
 
 
-def base_data() -> dict[str, Any]:
-    return deepcopy(BASE)
+def base_data(translations: bool = True) -> dict[str, Any]:
+    data = deepcopy(BASE)
+    if not translations:
+        data["translations"] = {}
+    return data
 
 
-def base_doc() -> Document:
-    return Document.model_validate(base_data())
+def base_doc(translations: bool = True) -> Document:
+    return Document.model_validate(base_data(translations))

@@ -79,11 +79,25 @@ Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 ```bash
 cd standard-work
 uv sync
-uv run pytest
+uv run pytest -q
+
+# validate the synthetic documents, then print a printable sheet
+uv run sw validate ../data/seed/documents --check-assets ../data/seed/documents
+uv run sw render ../data/seed/documents/SW-LAP-010.rev-C.yaml
+
+# what does a proposed revision touch, how severe is it, who must approve it?
+uv run sw classify ../data/seed/documents/SW-LAP-010.rev-B.yaml \
+                   ../data/seed/documents/SW-LAP-010.rev-C.yaml --model-class minor
+
+# the urgent-safety keyword backstop
+uv run sw urgent "the guard is missing on the lap plate"
 ```
 
-Everything runs locally with `PROVIDER=fake`, SQLite and the local mail adapter. Copy `.env.example`
-to `.env` only if you want to use a real model.
+The stages that call a model will run locally with `PROVIDER=fake`, SQLite and the local mail
+adapter. Copy `.env.example` to `.env` only if you want to use a real model.
+
+Documentation: [standard work template](docs/standard-work-template.md) ·
+[change-control policy](docs/change-control-policy.md) · [architecture](docs/architecture.md)
 
 ## Repository layout
 

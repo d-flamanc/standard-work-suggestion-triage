@@ -13,8 +13,8 @@ enforced in code.
 |---|---|---|
 | What the suggestion is about, and a draft redline | LLM | `service/` triage call, `workflow/` `changes` tool server |
 | Which fields a redline touches | Code | `standard-work/` `diff.py` |
-| Change class (`minor`, `process`, `quality_critical`, `safety`) | Code, floored by the model | `standard-work/` `classify.py`; final class is the more severe of the two and code never lowers it |
-| Which roles must approve | Code | `classify.py`; roles come from the class, people come from the roster |
+| Change class (`minor`, `process`, `quality_critical`, `safety`) | Code, floored by the model | `standard-work/` `rules.py` and `analyze.py`; final class is the more severe of the two and code never lowers it ([policy](change-control-policy.md)) |
+| Which roles must approve | Code | `rules.py` (`classify`) and `analyze.py`; roles come from the class, people come from the roster |
 | Urgent safety page | Model **or** keyword backstop (OR) | `standard-work/` `safety.py` |
 | Who receives each email | Roster and role table | `service/` mail layer; never the model |
 | Who submitted a suggestion | Form sign-in or verified mailbox sender | `service/` intake; never the model |

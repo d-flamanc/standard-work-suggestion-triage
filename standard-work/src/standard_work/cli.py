@@ -1,18 +1,28 @@
-"""``sw``: validate, render and inspect standard work documents.
+"""``sw``: validate, render, diff and classify standard work documents.
 
 sw validate data/seed/documents
 sw render data/seed/documents/SW-LAP-010.rev-C.yaml --format html > sheet.html
 sw render data/seed/documents --format both --lang all --out rendered
+sw diff base.yaml proposed.yaml
+sw classify base.yaml proposed.yaml --model-class minor
+sw urgent "the guard is missing on the lap plate"
+sw rules
 sw schema --check
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
+from .analyze import analyze
+from .diff import diff
+from .models import next_revision
 from .render import render_html, render_markdown
+from .rules import classify_change, rules_table
+from .safety import urgent_safety
 from .schema import SCHEMA_PATH, schema_text
 from .validate import expand_paths, validate_paths
 from .yamlio import load_document
@@ -70,6 +80,64 @@ def _render(args: argparse.Namespace) -> int:
     return 0
 
 
+def _load_pair(args: argparse.Namespace):
+    return load_document(args.base), load_document(args.proposed)
+
+
+def _diff(args: argparse.Namespace) -> int:
+    base, proposed = _load_pair(args)
+    changes = diff(base, proposed)
+    if args.json:
+        print(json.dumps([c.to_dict() for c in changes], indent=2, ensure_ascii=False))
+        return 0
+    for change in changes:
+        print(f"{change.kind:<10} {classify_change(change).label:<17} {change.path}")
+    print(f"\n{len(changes)} touched field path(s)")
+    return 0
+
+
+def _classify(args: argparse.Namespace) -> int:
+    base, proposed = _load_pair(args)
+    result = analyze(base, proposed, model_class=args.model_class)
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+        return 0
+    label = result.final_class.label if result.final_class else "no change"
+    print(f"{base.doc_id}: rev {base.revision} -> {next_revision(base.revision)}")
+    print(f"class:        {label}")
+    if result.model_class is not None:
+        note = " (code raised the model's class)" if result.raised_by_code else ""
+        code = result.code_class.label if result.code_class else "none"
+        print(f"model class:  {result.model_class.label}; code class: {code}{note}")
+    print(f"approvers:    {', '.join(result.roles) or 'none'}")
+    print(f"trial:        {'required before release' if result.trial_required else 'not required'}")
+    cycle = f"{result.cycle_before_s:g} s -> {result.cycle_after_s:g} s"
+    print(f"cycle time:   {cycle} (takt {result.takt_after_s:g} s)")
+    if result.takt_warning:
+        print(f"warning:      {result.takt_warning}")
+    for ref in result.references:
+        print(f"update:       {ref.kind} {ref.reference or '(none on file)'}")
+    print(f"touched:      {len(result.changes)} field path(s)")
+    return 0
+
+
+def _urgent(args: argparse.Namespace) -> int:
+    text = Path(args.file).read_text(encoding="utf-8") if args.file else args.text
+    decision = urgent_safety(text or "", model_says_urgent=args.model_urgent)
+    if args.json:
+        print(json.dumps(decision.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        print("URGENT" if decision.urgent else "not urgent")
+        for hit in decision.hits:
+            print(f"  {hit.pattern} ({hit.language}): {hit.matched!r}")
+    return 0
+
+
+def _rules(args: argparse.Namespace) -> int:
+    print(rules_table())
+    return 0
+
+
 def _schema(args: argparse.Namespace) -> int:
     text = schema_text()
     if args.write:
@@ -115,6 +183,36 @@ def build_parser() -> argparse.ArgumentParser:
     )
     group.add_argument("--check", action="store_true", help="fail if the committed schema is stale")
     s.set_defaults(func=_schema)
+
+    d = sub.add_parser("diff", help="list every field path a proposed revision touches")
+    d.add_argument("base")
+    d.add_argument("proposed")
+    d.add_argument("--json", action="store_true")
+    d.set_defaults(func=_diff)
+
+    c = sub.add_parser(
+        "classify", help="class, approvers, trial, cycle time and references to update"
+    )
+    c.add_argument("base")
+    c.add_argument("proposed")
+    c.add_argument(
+        "--model-class", metavar="CLASS", help="the class a model proposed; code never lowers it"
+    )
+    c.add_argument("--json", action="store_true")
+    c.set_defaults(func=_classify)
+
+    u = sub.add_parser("urgent", help="run the urgent-safety keyword backstop on some text")
+    u.add_argument("text", nargs="?", default="")
+    u.add_argument("--file", metavar="PATH", help="read the text from a file instead")
+    u.add_argument(
+        "--model-urgent", action="store_true", help="pretend the model flagged it urgent"
+    )
+    u.add_argument("--json", action="store_true")
+    u.set_defaults(func=_urgent)
+
+    sub.add_parser("rules", help="print the change-class rule table as Markdown").set_defaults(
+        func=_rules
+    )
     return parser
 
 
